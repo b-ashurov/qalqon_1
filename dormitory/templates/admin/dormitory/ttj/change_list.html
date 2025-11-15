@@ -1,0 +1,23 @@
+{% extends "admin/change_list.html" %}
+{% load i18n admin_urls static admin_list %}
+
+{% block object-tools-items %}
+    {% if has_add_permission %}
+        <li>
+            {% if add_button_text %}
+                <a href="{% url cl.opts|admin_urlname:'add' %}" class="addlink">
+                    {{ add_button_text }}
+                </a>
+            {% else %}
+                <a href="{% url cl.opts|admin_urlname:'add' %}" class="addlink">
+                    {% blocktrans with cl.opts.verbose_name as name %}Add {{ name }}{% endblocktrans %}
+                </a>
+            {% endif %}
+        </li>
+    {% endif %}
+{% endblock %}
+
+{% block content_title %}
+    <h1>{% if add_button_text %}{{ cl.opts.verbose_name_plural }}{% else %}{{ title }}{% endif %}</h1>
+{% endblock %}
+

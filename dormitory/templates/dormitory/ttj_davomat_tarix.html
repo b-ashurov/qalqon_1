@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TTJ Davomat Tarixi - TTJ-{{ ttj.bino_raqami }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --dark-bg: #0a0e27;
+            --dark-card: #141b2d;
+            --accent-purple: #7c3aed;
+            --accent-pink: #ec4899;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-yellow: #f59e0b;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --border-color: rgba(124, 58, 237, 0.3);
+        }
+        
+        body {
+            background: var(--dark-bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.15) 0px, transparent 50%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-primary);
+        }
+        
+        .navbar {
+            background: rgba(20, 27, 45, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-pink) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-card {
+            background: var(--dark-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-purple);
+        }
+        
+        .qavat-container {
+            background: var(--dark-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+        
+        .qavat-header {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--accent-cyan);
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .qavat-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .xonalar-side {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+        
+        .koridor {
+            width: 100%;
+            height: 45px;
+            background: linear-gradient(90deg, rgba(124, 58, 237, 0.2) 0%, rgba(236, 72, 153, 0.2) 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: 1px solid var(--border-color);
+            margin: 0.5rem 0;
+        }
+        
+        .xona-box {
+            background: var(--dark-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.75rem;
+            min-width: 120px;
+            flex: 0 0 auto;
+        }
+        
+        .xona-header {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            text-align: center;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .xona-talabalar {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+        
+        .talaba-card {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .talaba-card:hover {
+            transform: scale(1.15);
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Tarix panelida: kelganlar yashil, qolganlar qizil */
+        .talaba-card.occupied.kelgan {
+            background: linear-gradient(135deg, var(--accent-green) 0%, #059669 100%);
+            border-color: rgba(16, 185, 129, 0.5);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .talaba-card.occupied.kelmagan,
+        .talaba-card.occupied.kechikkan,
+        .talaba-card.occupied.no-davomat {
+            background: linear-gradient(135deg, var(--accent-red) 0%, #dc2626 100%);
+            border-color: rgba(239, 68, 68, 0.5);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+        }
+        
+        .talaba-card.empty {
+            background: rgba(107, 114, 128, 0.3);
+            border: 2px dashed rgba(107, 114, 128, 0.5);
+        }
+        
+        .tooltip-custom {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            z-index: 1000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-bottom: 5px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .talaba-card:hover .tooltip-custom {
+            opacity: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .talaba-card {
+                width: 40px;
+                height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'dormitory:ttj_dashboard' %}">
+                <i class="bi bi-building-fill"></i> TTJ-{{ ttj.bino_raqami }} - Tarix
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link text-white me-3" href="{% url 'dormitory:ttj_dashboard' %}">
+                    <i class="bi bi-arrow-left"></i> Dashboard
+                </a>
+                <span class="nav-link text-white me-3">
+                    <i class="bi bi-calendar"></i> {{ yesterday|date:"d.m.Y" }}
+                </span>
+                <a class="nav-link text-white" href="{% url 'dormitory:logout' %}">
+                    <i class="bi bi-box-arrow-right"></i> Chiqish
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Xabarlar -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Statistikalar -->
+        <div class="row mb-4">
+            <div class="col-lg-4 col-md-6 col-12 mb-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-secondary mb-2">Jami talabalar</h6>
+                            <h2 class="mb-0 text-white">{{ total_talabalar }}</h2>
+                        </div>
+                        <div style="font-size: 3rem; color: var(--accent-purple); opacity: 0.8;">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 col-12 mb-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-secondary mb-2">Kecha kelganlar</h6>
+                            <h2 class="mb-0 text-white">{{ kecha_kelganlar }}</h2>
+                        </div>
+                        <div style="font-size: 3rem; color: var(--accent-green); opacity: 0.8;">
+                            <i class="bi bi-check-circle-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 col-12 mb-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-secondary mb-2">Kecha kelmaganlar</h6>
+                            <h2 class="mb-0 text-white">{{ kecha_kelmaganlar }}</h2>
+                        </div>
+                        <div style="font-size: 3rem; color: var(--accent-red); opacity: 0.8;">
+                            <i class="bi bi-x-circle-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ranglar tushuntirishi -->
+        <div class="alert alert-info mb-4" style="background: rgba(6, 182, 212, 0.2); border: 1px solid rgba(6, 182, 212, 0.3);">
+            <h6 class="mb-2"><i class="bi bi-info-circle"></i> Ranglar tushuntirishi ({{ yesterday|date:"d.m.Y" }}):</h6>
+            <small>
+                <span class="badge bg-success">Yashil</span> = Kelgan &nbsp;&nbsp;
+                <span class="badge bg-danger">Qizil</span> = Kelmagan/Kechikkan/Hali tekshirilmagan
+            </small>
+        </div>
+
+        <!-- Qavatlar va xonalar -->
+        {% if qavatlar_koridor_list %}
+            {% for qavat_data in qavatlar_koridor_list %}
+            <div class="qavat-container" id="qavat_{{ qavat_data.qavat_num }}">
+                <div class="qavat-header">
+                    <i class="bi bi-layers"></i> {{ qavat_data.qavat_num }}-Qavat
+                    <span class="badge bg-secondary ms-2">{{ qavat_data.total_xonalar }} xona</span>
+                    <span class="badge bg-info ms-2">{{ qavat_data.total_talabalar }} talaba</span>
+                    <span class="badge bg-success ms-2">{{ qavat_data.kelgan_talabalar }} kelgan</span>
+                </div>
+                
+                <div class="qavat-layout">
+                    <!-- Yuqori qator - Toq xonalar -->
+                    <div class="xonalar-side">
+                        {% for xona_info in qavat_data.toq_xonalar %}
+                        <div class="xona-box">
+                            <div class="xona-header">
+                                <i class="bi bi-door-open"></i> Xona {{ xona_info.xona_num }}
+                                <span class="badge bg-info ms-1" style="font-size: 0.65rem;">
+                                    {{ xona_info.kelgan_count }}/{{ xona_info.occupied_count }}
+                                </span>
+                            </div>
+                            <div class="xona-talabalar">
+                                {% for item in xona_info.talabalar %}
+                                <div class="talaba-card 
+                                    {% if item.is_occupied %}
+                                        {% if item.davomat_status == 'kelgan' %}kelgan
+                                        {% else %}kelmagan{% endif %}
+                                        occupied
+                                    {% else %}empty{% endif %}"
+                                    data-talaba-id="{% if item.talaba %}{{ item.talaba.id }}{% endif %}"
+                                    data-talaba-name="{% if item.talaba %}{{ item.talaba.familya }} {{ item.talaba.ism }}{% else %}Bo'sh{% endif %}">
+                                    <i class="bi {% if item.is_occupied %}bi-person-fill{% else %}bi-person-x{% endif %}"></i>
+                                    <div class="tooltip-custom">
+                                        {% if item.talaba %}
+                                            {{ item.talaba.familya }} {{ item.talaba.ism }}
+                                            {% if item.davomat_status %}
+                                                <br><small>({{ item.davomat_status }})</small>
+                                            {% else %}
+                                                <br><small>(Kelmagan)</small>
+                                            {% endif %}
+                                        {% else %}
+                                            Bo'sh
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Koridor -->
+                    <div class="koridor">
+                        <i class="bi bi-arrow-left-right"></i> KORIDOR
+                    </div>
+
+                    <!-- Pastki qator - Juft xonalar -->
+                    <div class="xonalar-side">
+                        {% for xona_info in qavat_data.juft_xonalar %}
+                        <div class="xona-box">
+                            <div class="xona-header">
+                                <i class="bi bi-door-open"></i> Xona {{ xona_info.xona_num }}
+                                <span class="badge bg-info ms-1" style="font-size: 0.65rem;">
+                                    {{ xona_info.kelgan_count }}/{{ xona_info.occupied_count }}
+                                </span>
+                            </div>
+                            <div class="xona-talabalar">
+                                {% for item in xona_info.talabalar %}
+                                <div class="talaba-card 
+                                    {% if item.is_occupied %}
+                                        {% if item.davomat_status == 'kelgan' %}kelgan
+                                        {% else %}kelmagan{% endif %}
+                                        occupied
+                                    {% else %}empty{% endif %}"
+                                    data-talaba-id="{% if item.talaba %}{{ item.talaba.id }}{% endif %}"
+                                    data-talaba-name="{% if item.talaba %}{{ item.talaba.familya }} {{ item.talaba.ism }}{% else %}Bo'sh{% endif %}">
+                                    <i class="bi {% if item.is_occupied %}bi-person-fill{% else %}bi-person-x{% endif %}"></i>
+                                    <div class="tooltip-custom">
+                                        {% if item.talaba %}
+                                            {{ item.talaba.familya }} {{ item.talaba.ism }}
+                                            {% if item.davomat_status %}
+                                                <br><small>({{ item.davomat_status }})</small>
+                                            {% else %}
+                                                <br><small>(Kelmagan)</small>
+                                            {% endif %}
+                                        {% else %}
+                                            Bo'sh
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> Hozircha bu binoda talabalar mavjud emas.
+            </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Tooltip funksiyasi
+        document.querySelectorAll('.talaba-card').forEach(card => {
+            card.addEventListener('mouseenter', function(e) {
+                const tooltip = this.querySelector('.tooltip-custom');
+                if (tooltip) {
+                    tooltip.style.opacity = '1';
+                }
+            });
+            card.addEventListener('mouseleave', function(e) {
+                const tooltip = this.querySelector('.tooltip-custom');
+                if (tooltip) {
+                    tooltip.style.opacity = '0';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+

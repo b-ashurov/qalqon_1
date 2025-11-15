@@ -1,0 +1,625 @@
+{% load custom_filters %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TTJ Paneli - TTJ-{{ ttj.bino_raqami }} - Davomat</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: #f5f7fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .stat-card {
+            border-radius: 15px;
+            transition: transform 0.3s;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .qavat-section {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .qavat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .xona-box {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        /* Koridor ko'rinishi uchun xona-box */
+        .qavat-layout .xona-box {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 0.75rem;
+            min-width: 120px;
+            margin-bottom: 0;
+        }
+        .xona-header {
+            background: #667eea;
+            color: white;
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        /* Koridor ko'rinishi uchun xona-header */
+        .qavat-layout .xona-header {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+            text-align: center;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #dee2e6;
+            background: transparent;
+        }
+        .xona-talabalar {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .talaba-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        .talaba-item:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+        .talaba-item.marked-kelgan {
+            border-color: #28a745;
+            background: #f0fff4;
+        }
+        .talaba-item.marked-kelmagan {
+            border-color: #dc3545;
+            background: #fff5f5;
+        }
+        .talaba-item.marked-kechikkan {
+            border-color: #ffc107;
+            background: #fffbf0;
+        }
+        .btn-davomat {
+            min-width: 120px;
+        }
+        .filter-box {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .qavat-btn {
+            margin: 0.25rem;
+        }
+        /* Koridor ko'rinishi uchun CSS */
+        .qavat-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .xonalar-side {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+        .koridor {
+            width: 100%;
+            height: 45px;
+            background: linear-gradient(90deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #495057;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: 1px solid #dee2e6;
+            margin: 0.5rem 0;
+        }
+        .talaba-card {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        .talaba-card:hover {
+            transform: scale(1.15);
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        .talaba-card.occupied.kelgan {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border-color: rgba(40, 167, 69, 0.5);
+            box-shadow: 0 0 15px rgba(40, 167, 69, 0.3);
+        }
+        .talaba-card.occupied.kelmagan {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            border-color: rgba(220, 53, 69, 0.5);
+            box-shadow: 0 0 15px rgba(220, 53, 69, 0.3);
+        }
+        .talaba-card.occupied.kechikkan {
+            background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+            border-color: rgba(255, 193, 7, 0.5);
+            box-shadow: 0 0 15px rgba(255, 193, 7, 0.3);
+        }
+        .talaba-card.occupied.no-davomat {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+        }
+        .talaba-card.empty {
+            background: rgba(108, 117, 125, 0.3);
+            border: 2px dashed rgba(108, 117, 125, 0.5);
+        }
+        .tooltip-custom {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            z-index: 1000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-bottom: 5px;
+        }
+        .talaba-card:hover .tooltip-custom {
+            opacity: 1;
+        }
+        @media (max-width: 768px) {
+            .talaba-card {
+                width: 40px;
+                height: 40px;
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark navbar-expand-lg mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-building"></i> TTJ-{{ ttj.bino_raqami }} - {{ ttj.ism }} {{ ttj.familya }}
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link text-white me-3" href="{% url 'dormitory:ttj_davomat_panel' %}">
+                    <i class="bi bi-camera-video"></i> Davomat olish
+                </a>
+                <a class="nav-link text-white me-3" href="{% url 'dormitory:ttj_davomat_tarix' %}">
+                    <i class="bi bi-clock-history"></i> Tarix
+                </a>
+                <span class="nav-link text-white me-3">
+                    <i class="bi bi-calendar"></i> {{ today|date:"d.m.Y" }}
+                </span>
+                <a class="nav-link text-white" href="{% url 'dormitory:logout' %}">
+                    <i class="bi bi-box-arrow-right"></i> Chiqish
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <!-- Xabarlar -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Filter -->
+        <div class="filter-box mb-4">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Qidirish</label>
+                    <input type="text" name="search" id="searchInput" class="form-control" placeholder="Ism, familiya, guruh..." value="{{ search_query }}" onkeyup="if(event.key==='Enter') filterTalabalar()">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Qavat tanlash</label>
+                    <div>
+                        <a href="{% url 'dormitory:ttj_dashboard' %}" class="btn btn-sm btn-outline-secondary qavat-btn {% if not qavat_filter %}active{% endif %}">Barchasi</a>
+                        {% for qavat_num in qavat_numbers %}
+                        <a href="?qavat={{ qavat_num }}" class="btn btn-sm btn-outline-primary qavat-btn {% if qavat_filter == qavat_num|stringformat:'s' %}active{% endif %}">{{ qavat_num }}-qavat</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Xona raqami</label>
+                    <input type="number" name="xona" class="form-control" placeholder="Xona raqami..." value="{{ xona_filter }}" onchange="filterByXona(this.value)">
+                </div>
+            </div>
+        </div>
+
+        <!-- Koridor ko'rinishi -->
+        {% if qavatlar_koridor_list %}
+            {% for qavat_data in qavatlar_koridor_list %}
+            <div class="qavat-section" id="qavat_{{ qavat_data.qavat_num }}">
+                <div class="qavat-header">
+                    <i class="bi bi-layers"></i> {{ qavat_data.qavat_num }}-Qavat
+                    <span class="badge bg-light text-dark ms-2">{{ qavat_data.total_xonalar }} xona</span>
+                    <span class="badge bg-info ms-2">{{ qavat_data.total_talabalar }} talaba</span>
+                    <span class="badge bg-success ms-2">{{ qavat_data.kelgan_talabalar }} kelgan</span>
+                </div>
+                
+                <div class="qavat-layout">
+                    <!-- Yuqori qator - Toq xonalar -->
+                    <div class="xonalar-side">
+                        {% for xona_info in qavat_data.toq_xonalar %}
+                        <div class="xona-box">
+                            <div class="xona-header">
+                                <i class="bi bi-door-open"></i> Xona {{ xona_info.xona_num }}
+                                <span class="badge bg-info ms-1" style="font-size: 0.65rem;">{{ xona_info.kelgan_count }}/{{ xona_info.occupied_count }}</span>
+                            </div>
+                            <div class="xona-talabalar" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-top: 0.5rem;">
+                                {% for item in xona_info.talabalar %}
+                                <div class="talaba-card 
+                                    {% if item.is_occupied %}
+                                        {% if item.davomat_status == 'kelgan' %}kelgan
+                                        {% elif item.davomat_status == 'kelmagan' %}kelmagan
+                                        {% elif item.davomat_status == 'kechikkan' %}kechikkan
+                                        {% else %}no-davomat{% endif %}
+                                        occupied
+                                    {% else %}empty{% endif %}"
+                                    data-talaba-id="{% if item.talaba %}{{ item.talaba.id }}{% endif %}"
+                                    data-talaba-name="{% if item.talaba %}{{ item.talaba.familya }} {{ item.talaba.ism }}{% else %}Bo'sh{% endif %}">
+                                    <i class="bi {% if item.is_occupied %}bi-person-fill{% else %}bi-person-x{% endif %}"></i>
+                                    <div class="tooltip-custom">
+                                        {% if item.talaba %}
+                                            {{ item.talaba.familya }} {{ item.talaba.ism }}
+                                            {% if item.davomat_status %}
+                                                <br><small>({{ item.davomat_status }})</small>
+                                            {% else %}
+                                                <br><small>(Hali tekshirilmagan)</small>
+                                            {% endif %}
+                                        {% else %}
+                                            Bo'sh
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Koridor -->
+                    <div class="koridor">
+                        <i class="bi bi-arrow-left-right"></i> KORIDOR
+                    </div>
+
+                    <!-- Pastki qator - Juft xonalar -->
+                    <div class="xonalar-side">
+                        {% for xona_info in qavat_data.juft_xonalar %}
+                        <div class="xona-box">
+                            <div class="xona-header">
+                                <i class="bi bi-door-open"></i> Xona {{ xona_info.xona_num }}
+                                <span class="badge bg-info ms-1" style="font-size: 0.65rem;">{{ xona_info.kelgan_count }}/{{ xona_info.occupied_count }}</span>
+                            </div>
+                            <div class="xona-talabalar" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-top: 0.5rem;">
+                                {% for item in xona_info.talabalar %}
+                                <div class="talaba-card 
+                                    {% if item.is_occupied %}
+                                        {% if item.davomat_status == 'kelgan' %}kelgan
+                                        {% elif item.davomat_status == 'kelmagan' %}kelmagan
+                                        {% elif item.davomat_status == 'kechikkan' %}kechikkan
+                                        {% else %}no-davomat{% endif %}
+                                        occupied
+                                    {% else %}empty{% endif %}"
+                                    data-talaba-id="{% if item.talaba %}{{ item.talaba.id }}{% endif %}"
+                                    data-talaba-name="{% if item.talaba %}{{ item.talaba.familya }} {{ item.talaba.ism }}{% else %}Bo'sh{% endif %}">
+                                    <i class="bi {% if item.is_occupied %}bi-person-fill{% else %}bi-person-x{% endif %}"></i>
+                                    <div class="tooltip-custom">
+                                        {% if item.talaba %}
+                                            {{ item.talaba.familya }} {{ item.talaba.ism }}
+                                            {% if item.davomat_status %}
+                                                <br><small>({{ item.davomat_status }})</small>
+                                            {% else %}
+                                                <br><small>(Hali tekshirilmagan)</small>
+                                            {% endif %}
+                                        {% else %}
+                                            Bo'sh
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> Hozircha bu binoda talabalar mavjud emas yoki filter natijalari topilmadi.
+            </div>
+        {% endif %}
+
+        <!-- Qavatlar bo'yicha davomat (eski format - o'chirilgan) -->
+        {% if False and qavatlar_list %}
+            {% for qavat_data in qavatlar_list %}
+            <div class="qavat-section" id="qavat_{{ qavat_data.qavat_num }}">
+                <div class="qavat-header">
+                    <i class="bi bi-layers"></i> {{ qavat_data.qavat_num }}-Qavat
+                    <span class="badge bg-light text-dark ms-2">{{ qavat_data.total }} talaba</span>
+                </div>
+
+                {% for xona_data in qavat_data.xonalar %}
+                <div class="xona-box">
+                    <div class="xona-header">
+                        <i class="bi bi-door-open"></i> Xona {{ xona_data.xona_num }}
+                        <span class="badge bg-light text-dark ms-2">{{ xona_data.talabalar|length }} talaba</span>
+                    </div>
+
+                    <div class="row">
+                        {% for talaba in xona_data.talabalar %}
+                        <div class="col-md-6 col-lg-4 col-xl-3 mb-3">
+                            {% if talaba.id in bugungi_davomat %}
+                                {% with davomat=bugungi_davomat|get_item:talaba.id %}
+                                <div class="talaba-item marked-{{ davomat.status }}" id="talaba_{{ talaba.id }}">
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex align-items-center mb-2">
+                                            {% if talaba.rasm %}
+                                                <img src="{{ talaba.rasm.url }}" alt="{{ talaba.get_full_name }}" 
+                                                     style="width: 45px; height: 45px; border-radius: 50%; object-fit: cover; margin-right: 10px;">
+                                            {% else %}
+                                                <div style="width: 45px; height: 45px; border-radius: 50%; background: #e0e0e0; display: flex; align-items: center; justify-content: center; margin-right: 10px;">
+                                                    <i class="bi bi-person" style="font-size: 20px; color: #999;"></i>
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <strong class="d-block">{{ talaba.familya }} {{ talaba.ism }}</strong>
+                                                <small class="text-muted">{{ talaba.guruh }}</small>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">
+                                            <i class="bi bi-clock"></i> {{ davomat.vaqt|date:"H:i" }}
+                                        </small>
+                                    </div>
+                                    <div>
+                                        {% if davomat.status == 'kelgan' %}
+                                            <button class="btn btn-sm btn-success btn-davomat mb-1" disabled>
+                                                <i class="bi bi-check-circle"></i> Kelgan
+                                            </button>
+                                            <button class="btn btn-sm btn-warning btn-davomat mb-1" onclick="markDavomat({{ talaba.id }}, 'kechikkan')">
+                                                <i class="bi bi-clock"></i> Kechikkan
+                                            </button>
+                                            <button class="btn btn-sm btn-danger btn-davomat" onclick="markDavomat({{ talaba.id }}, 'kelmagan')">
+                                                <i class="bi bi-x-circle"></i> Kelmagan
+                                            </button>
+                                        {% elif davomat.status == 'kechikkan' %}
+                                            <button class="btn btn-sm btn-success btn-davomat mb-1" onclick="markDavomat({{ talaba.id }}, 'kelgan')">
+                                                <i class="bi bi-check-circle"></i> Kelgan
+                                            </button>
+                                            <button class="btn btn-sm btn-warning btn-davomat mb-1" disabled>
+                                                <i class="bi bi-clock"></i> Kechikkan
+                                            </button>
+                                            <button class="btn btn-sm btn-danger btn-davomat" onclick="markDavomat({{ talaba.id }}, 'kelmagan')">
+                                                <i class="bi bi-x-circle"></i> Kelmagan
+                                            </button>
+                                        {% else %}
+                                            <button class="btn btn-sm btn-success btn-davomat mb-1" onclick="markDavomat({{ talaba.id }}, 'kelgan')">
+                                                <i class="bi bi-check-circle"></i> Kelgan
+                                            </button>
+                                            <button class="btn btn-sm btn-warning btn-davomat mb-1" onclick="markDavomat({{ talaba.id }}, 'kechikkan')">
+                                                <i class="bi bi-clock"></i> Kechikkan
+                                            </button>
+                                            <button class="btn btn-sm btn-danger btn-davomat" disabled>
+                                                <i class="bi bi-x-circle"></i> Kelmagan
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endwith %}
+                            {% else %}
+                                <div class="talaba-item" id="talaba_{{ talaba.id }}">
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex align-items-center mb-2">
+                                            {% if talaba.rasm %}
+                                                <img src="{{ talaba.rasm.url }}" alt="{{ talaba.get_full_name }}" 
+                                                     style="width: 45px; height: 45px; border-radius: 50%; object-fit: cover; margin-right: 10px;">
+                                            {% else %}
+                                                <div style="width: 45px; height: 45px; border-radius: 50%; background: #e0e0e0; display: flex; align-items: center; justify-content: center; margin-right: 10px;">
+                                                    <i class="bi bi-person" style="font-size: 20px; color: #999;"></i>
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <strong class="d-block">{{ talaba.familya }} {{ talaba.ism }}</strong>
+                                                <small class="text-muted">{{ talaba.guruh }}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <button class="btn btn-sm btn-success btn-davomat mb-1" onclick="markDavomat({{ talaba.id }}, 'kelgan')">
+                                            <i class="bi bi-check-circle"></i> Kelgan
+                                        </button>
+                                        <button class="btn btn-sm btn-warning btn-davomat mb-1" onclick="markDavomat({{ talaba.id }}, 'kechikkan')">
+                                            <i class="bi bi-clock"></i> Kechikkan
+                                        </button>
+                                        <button class="btn btn-sm btn-danger btn-davomat" onclick="markDavomat({{ talaba.id }}, 'kelmagan')">
+                                            <i class="bi bi-x-circle"></i> Kelmagan
+                                        </button>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> Hozircha bu binoda talabalar mavjud emas yoki filter natijalari topilmadi.
+            </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function markDavomat(talabaId, status) {
+            const formData = new FormData();
+            formData.append('talaba_id', talabaId);
+            formData.append('status', status);
+            formData.append('izoh', '');
+            
+            const csrftoken = getCookie('csrftoken');
+            
+            fetch('/ttj/davomat/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // UI ni yangilash
+                    const talabaItem = document.getElementById('talaba_' + talabaId);
+                    talabaItem.classList.remove('marked-kelgan', 'marked-kelmagan', 'marked-kechikkan');
+                    talabaItem.classList.add('marked-' + status);
+                    
+                    // Tugmalarni yangilash
+                    const buttons = talabaItem.querySelectorAll('.btn-davomat');
+                    buttons.forEach(btn => {
+                        btn.disabled = false;
+                    });
+                    
+                    // Status'ga mos tugmani disable qilish
+                    if (status === 'kelgan') {
+                        buttons[0].disabled = true;
+                    } else if (status === 'kechikkan') {
+                        buttons[1].disabled = true;
+                    } else {
+                        buttons[2].disabled = true;
+                    }
+                    
+                    // Vaqt qo'shish
+                    const flexGrow = talabaItem.querySelector('.flex-grow-1');
+                    if (!flexGrow.querySelector('.text-muted small')) {
+                        const timeEl = document.createElement('small');
+                        timeEl.className = 'text-muted';
+                        timeEl.innerHTML = '<i class="bi bi-clock"></i> ' + new Date().toLocaleTimeString('uz-UZ', {hour: '2-digit', minute: '2-digit'});
+                        flexGrow.appendChild(timeEl);
+                    }
+                    
+                    // Sahifani yangilash (statistikani yangilash uchun)
+                    setTimeout(() => {
+                        location.reload();
+                    }, 300);
+                } else {
+                    alert('Xatolik: ' + (data.error || 'Davomat saqlanmadi'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Xatolik yuz berdi!');
+            });
+        }
+
+        function filterByXona(xonaNum) {
+            const url = new URL(window.location);
+            if (xonaNum) {
+                url.searchParams.set('xona', xonaNum);
+            } else {
+                url.searchParams.delete('xona');
+            }
+            window.location = url;
+        }
+
+        function filterTalabalar() {
+            const searchValue = document.getElementById('searchInput').value;
+            const url = new URL(window.location);
+            if (searchValue) {
+                url.searchParams.set('search', searchValue);
+            } else {
+                url.searchParams.delete('search');
+            }
+            window.location = url;
+        }
+        
+        // Tooltip funksiyasi
+        document.querySelectorAll('.talaba-card').forEach(card => {
+            card.addEventListener('mouseenter', function(e) {
+                const tooltip = this.querySelector('.tooltip-custom');
+                if (tooltip) {
+                    tooltip.style.opacity = '1';
+                }
+            });
+            card.addEventListener('mouseleave', function(e) {
+                const tooltip = this.querySelector('.tooltip-custom');
+                if (tooltip) {
+                    tooltip.style.opacity = '0';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

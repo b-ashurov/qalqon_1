@@ -1,0 +1,433 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TTJ Jonli Holati - Yotoqxona Boshqaruv Tizimi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: rgba(0, 0, 0, 0.3) !important;
+            backdrop-filter: blur(10px);
+        }
+        .container-fluid {
+            max-width: 1400px;
+        }
+        .ttj-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .ttj-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+            text-decoration: none;
+            color: inherit;
+        }
+        .ttj-card.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .qavat-container {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .qavat-header {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e9ecef;
+        }
+        .qavat-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 0;
+        }
+        .xonalar-side {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: flex-start;
+            justify-content: flex-start;
+        }
+        .koridor {
+            width: 100%;
+            height: 40px;
+            background: #e9ecef;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-weight: 600;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+            margin: 0.5rem 0;
+        }
+        .xona-box {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 0.4rem;
+            min-width: 90px;
+            flex: 0 0 auto;
+        }
+        .xona-header {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.3rem;
+            text-align: center;
+        }
+        .xona-talabalar {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.25rem;
+        }
+        .talaba-card {
+            width: 35px;
+            height: 35px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.2s;
+        }
+        .talaba-card:hover {
+            transform: scale(1.1);
+            z-index: 10;
+        }
+        .talaba-card.occupied {
+            background: #28a745;
+        }
+        .talaba-card.empty {
+            background: #dc3545;
+        }
+        .tooltip-custom {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            z-index: 1000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-bottom: 3px;
+        }
+        .talaba-card:hover .tooltip-custom {
+            opacity: 1;
+        }
+        .stats-info {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 0.75rem;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        .ttj-card {
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+        }
+        .ttj-card .ttj-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex-shrink: 0;
+        }
+        .ttj-card.active .ttj-icon {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .ttj-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            flex: 1;
+        }
+        .ttj-stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+        }
+        .ttj-stat-label {
+            color: #6c757d;
+        }
+        .ttj-stat-value {
+            font-weight: 600;
+            color: #495057;
+        }
+        .ttj-card.active .ttj-stat-label,
+        .ttj-card.active .ttj-stat-value {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .ttj-main-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        .ttj-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        @media (max-width: 768px) {
+            .xona-box {
+                min-width: 80px;
+            }
+            .talaba-card {
+                width: 30px;
+                height: 30px;
+                font-size: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'dormitory:statistika_panel' %}">
+                <i class="bi bi-building"></i> TTJ Jonli Holati
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link text-white me-3" href="{% url 'dormitory:statistika_panel' %}">
+                    <i class="bi bi-graph-up"></i> Statistika
+                </a>
+                <a class="nav-link text-white me-3" href="{% url 'dormitory:ttj_jonli_holati' %}">
+                    <i class="bi bi-building"></i> TTJ Jonli Holati
+                </a>
+                <span class="nav-link text-white me-3">
+                    <i class="bi bi-person-circle"></i> {{ statistika_user.familya }} {{ statistika_user.ism }}
+                </span>
+                <a class="nav-link" href="{% url 'dormitory:statistika_logout' %}">
+                    <i class="bi bi-box-arrow-right"></i> Chiqish
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- TTJ Tanlash -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white py-2">
+                        <h6 class="mb-0"><i class="bi bi-list-check"></i> TTJ Tanlash</h6>
+                    </div>
+                    <div class="card-body p-2">
+                        <div class="row g-3">
+                            {% for ttj in ttj_list %}
+                            <div class="col-lg-3 col-md-4 col-sm-6 col-12">
+                                <a href="?ttj={{ ttj.ttj_num }}" class="ttj-card {% if selected_ttj == ttj.ttj_num|stringformat:'s' %}active{% endif %}">
+                                    <div class="d-flex align-items-start gap-3">
+                                        <div class="ttj-icon">
+                                            <i class="bi bi-building"></i>
+                                        </div>
+                                        <div class="ttj-stats flex-grow-1">
+                                            <div class="ttj-main-info">
+                                                <h6 class="ttj-title mb-0">TTJ-{{ ttj.ttj_num }}</h6>
+                                            </div>
+                                            <div class="ttj-stat-item">
+                                                <span class="ttj-stat-label"><i class="bi bi-people"></i> Talabalar:</span>
+                                                <span class="ttj-stat-value">{{ ttj.total_talabalar }}</span>
+                                            </div>
+                                            <div class="ttj-stat-item">
+                                                <span class="ttj-stat-label"><i class="bi bi-check-circle text-success"></i> Ruxsat etilgan:</span>
+                                                <span class="ttj-stat-value">{{ ttj.ruxsat_etilgan }}</span>
+                                            </div>
+                                            <div class="ttj-stat-item">
+                                                <span class="ttj-stat-label"><i class="bi bi-x-circle text-danger"></i> Ruxsat etilmagan:</span>
+                                                <span class="ttj-stat-value">{{ ttj.ruxsat_etilmagan }}</span>
+                                            </div>
+                                            <div class="ttj-stat-item">
+                                                <span class="ttj-stat-label"><i class="bi bi-layers"></i> Qavatlar:</span>
+                                                <span class="ttj-stat-value">{{ ttj.qavatlar_soni }}</span>
+                                            </div>
+                                            <div class="ttj-stat-item">
+                                                <span class="ttj-stat-label"><i class="bi bi-door-open"></i> Xonalar:</span>
+                                                <span class="ttj-stat-value">{{ ttj.xonalar_soni }}</span>
+                                            </div>
+                                            {% if ttj.toliq_xonalar > 0 %}
+                                            <div class="ttj-stat-item">
+                                                <span class="ttj-stat-label"><i class="bi bi-exclamation-triangle text-warning"></i> To'liq xonalar:</span>
+                                                <span class="ttj-stat-value text-warning">{{ ttj.toliq_xonalar }}</span>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TTJ Qavatlari -->
+        {% if selected_ttj and qavatlar_list %}
+        <div class="stats-info">
+            <div class="row text-center g-2">
+                <div class="col-md-4">
+                    <h6 class="mb-0" style="font-size: 0.9rem;">TTJ-{{ ttj_num }}</h6>
+                    <small style="font-size: 0.75rem;">Tanlangan bino</small>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="mb-0" style="font-size: 0.9rem;">{{ qavatlar_list|length }}</h6>
+                    <small style="font-size: 0.75rem;">Qavatlar soni</small>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="mb-0" style="font-size: 0.9rem;">{{ total_talabalar }}</h6>
+                    <small style="font-size: 0.75rem;">Jami talabalar</small>
+                </div>
+            </div>
+        </div>
+
+        {% for qavat_data in qavatlar_list %}
+        <div class="qavat-container">
+            <div class="qavat-header">
+                <i class="bi bi-layers"></i> {{ qavat_data.qavat_num }}-Qavat
+                <span class="badge bg-secondary ms-2" style="font-size: 0.7rem;">{{ qavat_data.total_xonalar }} xona</span>
+                <span class="badge bg-success ms-2" style="font-size: 0.7rem;">{{ qavat_data.total_talabalar }} talaba</span>
+            </div>
+            
+            <div class="qavat-layout">
+                <!-- Yuqori qator - Toq xonalar -->
+                <div class="xonalar-side">
+                    {% for xona_info in qavat_data.toq_xonalar %}
+                    <div class="xona-box">
+                        <div class="xona-header">
+                            <i class="bi bi-door-open"></i> {{ xona_info.xona_num }}
+                            <span class="badge bg-info ms-1" style="font-size: 0.6rem;">{{ xona_info.occupied_count }}/{{ xona_info.total_count }}</span>
+                        </div>
+                        <div class="xona-talabalar">
+                            {% for item in xona_info.talabalar %}
+                            <div class="talaba-card {% if item.is_occupied %}occupied{% else %}empty{% endif %}" 
+                                 data-talaba-name="{% if item.talaba %}{{ item.talaba.familya }} {{ item.talaba.ism }}{% else %}Bo'sh{% endif %}">
+                                <i class="bi {% if item.is_occupied %}bi-person-fill{% else %}bi-person-x{% endif %}"></i>
+                                <div class="tooltip-custom">
+                                    {% if item.talaba %}
+                                        {{ item.talaba.familya }} {{ item.talaba.ism }}
+                                    {% else %}
+                                        Bo'sh
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Koridor - Gorizontal -->
+                <div class="koridor">
+                    <i class="bi bi-arrow-left-right"></i> KORIDOR
+                </div>
+
+                <!-- Pastki qator - Juft xonalar -->
+                <div class="xonalar-side">
+                    {% for xona_info in qavat_data.juft_xonalar %}
+                    <div class="xona-box">
+                        <div class="xona-header">
+                            <i class="bi bi-door-open"></i> {{ xona_info.xona_num }}
+                            <span class="badge bg-info ms-1" style="font-size: 0.6rem;">{{ xona_info.occupied_count }}/{{ xona_info.total_count }}</span>
+                        </div>
+                        <div class="xona-talabalar">
+                            {% for item in xona_info.talabalar %}
+                            <div class="talaba-card {% if item.is_occupied %}occupied{% else %}empty{% endif %}" 
+                                 data-talaba-name="{% if item.talaba %}{{ item.talaba.familya }} {{ item.talaba.ism }}{% else %}Bo'sh{% endif %}">
+                                <i class="bi {% if item.is_occupied %}bi-person-fill{% else %}bi-person-x{% endif %}"></i>
+                                <div class="tooltip-custom">
+                                    {% if item.talaba %}
+                                        {{ item.talaba.familya }} {{ item.talaba.ism }}
+                                    {% else %}
+                                        Bo'sh
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% elif selected_ttj %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Bu TTJda hozircha talabalar mavjud emas.
+        </div>
+        {% else %}
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i> TTJ tanlang va qavatlar xaritasi ko'rinadi.
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Tooltip funksiyasi
+        document.querySelectorAll('.talaba-card').forEach(card => {
+            card.addEventListener('mouseenter', function(e) {
+                const tooltip = this.querySelector('.tooltip-custom');
+                if (tooltip) {
+                    tooltip.style.opacity = '1';
+                }
+            });
+            card.addEventListener('mouseleave', function(e) {
+                const tooltip = this.querySelector('.tooltip-custom');
+                if (tooltip) {
+                    tooltip.style.opacity = '0';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

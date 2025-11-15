@@ -1,0 +1,31 @@
+/* Admin sarlavha */
+#header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    padding: 20px 40px !important;
+}
+
+#branding h1 {
+    color: white !important;
+    font-size: 28px !important;
+}
+
+/* Tugmalar */
+.button, input[type=submit] {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+    border: none !important;
+    padding: 12px 30px !important;
+    border-radius: 10px !important;
+}
+
+/* Jadval sarlavhasi */
+#result_list thead th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+}
+
+/* Module */
+.module h2 {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+}

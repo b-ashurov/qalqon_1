@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if talaba %}Tahrirlash{% else %}Qo'shish{% endif %} - {{ fakultet.nom }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: #f5f7fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark navbar-expand-lg mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'dormitory:fakultet_dashboard' %}">
+                <i class="bi bi-arrow-left"></i> {{ fakultet.nom }}
+            </a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Xabarlar -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card form-card">
+                    <div class="card-header bg-white">
+                        <h4 class="mb-0">
+                            <i class="bi bi-{% if talaba %}pencil{% else %}plus-circle{% endif %}"></i>
+                            {% if talaba %}Talabani tahrirlash{% else %}Yangi talaba qo'shish{% endif %}
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <h5 class="border-bottom pb-2 mb-3">Shaxsiy ma'lumotlar</h5>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Rasm (ixtiyoriy)</label>
+                                        <input type="file" name="rasm" class="form-control" accept="image/*">
+                                        {% if talaba and talaba.rasm %}
+                                            <small class="text-muted">Joriy rasm: <a href="{{ talaba.rasm.url }}" target="_blank">Ko'rish</a></small>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Ism <span class="text-danger">*</span></label>
+                                        <input type="text" name="ism" class="form-control" required value="{% if talaba %}{{ talaba.ism }}{% endif %}">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Familya <span class="text-danger">*</span></label>
+                                        <input type="text" name="familya" class="form-control" required value="{% if talaba %}{{ talaba.familya }}{% endif %}">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Otasining ismi <span class="text-danger">*</span></label>
+                                        <input type="text" name="otasining_ismi" class="form-control" required value="{% if talaba %}{{ talaba.otasining_ismi }}{% endif %}">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Fakultet</label>
+                                        <input type="text" name="fakultet_nom" class="form-control" 
+                                               value="{% if talaba %}{{ talaba.fakultet }}{% endif %}" 
+                                               placeholder="Fakultet nomini kiriting (ixtiyoriy)">
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <h5 class="border-bottom pb-2 mb-3">O'quv ma'lumotlari</h5>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">TTJ raqami <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" 
+                                               value="{% if fakultet %}{{ fakultet.nom }}{% endif %}" 
+                                               placeholder="TTJ raqami" readonly disabled>
+                                        <small class="text-muted">TTJ raqami avtomatik belgilanadi</small>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Kurs <span class="text-danger">*</span></label>
+                                        <select name="kurs" class="form-select" required>
+                                            <option value="">Tanlang</option>
+                                            {% for i in "1234" %}
+                                                <option value="{{ i }}" {% if talaba and talaba.kurs == forloop.counter %}selected{% endif %}>
+                                                    {{ i }}-kurs
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Guruh <span class="text-danger">*</span></label>
+                                        <input type="text" name="guruh" class="form-control" required value="{% if talaba %}{{ talaba.guruh }}{% endif %}" placeholder="Masalan: 21-KI-1">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Mas'ul tyutor</label>
+                                        <input type="text" name="masul_tyutor" class="form-control" value="{% if talaba %}{{ talaba.masul_tyutor }}{% endif %}" placeholder="Mas'ul tyutor ismi...">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Telefon raqami</label>
+                                        <input type="text" name="telefon" class="form-control" value="{% if talaba %}{{ talaba.telefon }}{% endif %}" placeholder="+998901234567">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Status <span class="text-danger">*</span></label>
+                                        <select name="status" class="form-select" required>
+                                            <option value="ruxsat_etilgan" {% if not talaba or talaba.status == 'ruxsat_etilgan' %}selected{% endif %}>Ruxsat etilgan</option>
+                                            <option value="ruxsat_etilmagan" {% if talaba and talaba.status == 'ruxsat_etilmagan' %}selected{% endif %}>Ruxsat etilmagan</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h5 class="border-bottom pb-2 mb-3">Yashash joyi</h5>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Etaj (Qavat) <span class="text-danger">*</span></label>
+                                        <input type="number" name="qavat" class="form-control" required min="1" value="{% if talaba %}{{ talaba.qavat }}{% endif %}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Xona <span class="text-danger">*</span></label>
+                                        <input type="number" name="xona" class="form-control" required min="1" value="{% if talaba %}{{ talaba.xona }}{% endif %}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <h5 class="border-bottom pb-2 mb-3">Izoh (ixtiyoriy)</h5>
+                                <textarea name="izoh" class="form-control" rows="4" placeholder="Qo'shimcha ma'lumotlar...">{% if talaba %}{{ talaba.izoh }}{% endif %}</textarea>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'dormitory:fakultet_dashboard' %}" class="btn btn-secondary">
+                                    <i class="bi bi-x-circle"></i> Bekor qilish
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle"></i> {% if talaba %}Saqlash{% else %}Qo'shish{% endif %}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

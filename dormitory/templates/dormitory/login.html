@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kirish - Yotoqxona Boshqaruv Tizimi</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            max-width: 1000px;
+            width: 100%;
+            display: flex;
+        }
+        .login-left {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .login-right {
+            padding: 60px 50px;
+            flex: 1;
+        }
+        .logo {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        .form-control {
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .btn-login {
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            transition: transform 0.3s;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        .user-type-badge {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.2);
+            margin: 5px;
+            font-size: 0.9rem;
+        }
+        @media (max-width: 768px) {
+            .login-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Chap tomon -->
+        <div class="login-left">
+            <div class="text-center">
+                <div class="logo">🏢</div>
+                <h2 class="mb-3">Yotoqxona Boshqaruv Tizimi</h2>
+                <p class="mb-4">Zamonaviy va qulay boshqaruv platformasi</p>
+
+                <hr class="bg-white my-4" style="opacity: 0.3;">
+
+                <h6 class="mb-3">Foydalanuvchi turlari:</h6>
+                <div class="mb-3">
+                    <span class="user-type-badge">
+                        <i class="bi bi-shield-lock"></i> Admin
+                    </span>
+                    <span class="user-type-badge">
+                        <i class="bi bi-bank"></i> Fakultet
+                    </span>
+                    <span class="user-type-badge">
+                        <i class="bi bi-person-badge"></i> TTJ
+                    </span>
+                    <span class="user-type-badge">
+                        <i class="bi bi-shield-check"></i> Qalqon
+                    </span>
+                </div>
+
+                <p class="small mt-4" style="opacity: 0.8;">
+                    <i class="bi bi-info-circle"></i> Login va parolingiz bilan kirganingizda avtomatik ravishda tegishli panelingizga yo'naltirilasiz
+                </p>
+            </div>
+        </div>
+
+        <!-- O'ng tomon - Login forma -->
+        <div class="login-right">
+            <h3 class="mb-2">Tizimga kirish</h3>
+            <p class="text-muted mb-4">Login va parolingizni kiriting</p>
+
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="mb-4">
+                    <label for="login" class="form-label">
+                        <i class="bi bi-person-circle"></i> Login
+                    </label>
+                    <input type="text"
+                           class="form-control"
+                           id="login"
+                           name="login"
+                           placeholder="Loginingizni kiriting"
+                           required
+                           autofocus>
+                </div>
+
+                <div class="mb-4">
+                    <label for="password" class="form-label">
+                        <i class="bi bi-key-fill"></i> Parol
+                    </label>
+                    <input type="password"
+                           class="form-control"
+                           id="password"
+                           name="password"
+                           placeholder="Parolingizni kiriting"
+                           required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-login w-100">
+                    <i class="bi bi-box-arrow-in-right"></i> Kirish
+                </button>
+            </form>
+
+            <hr class="my-4">
+
+            <div class="text-center">
+                <p class="small text-muted mb-2">
+                    <i class="bi bi-shield-check"></i> Xavfsiz kirish tizimi
+                </p>
+                <p class="small text-muted">
+                    <i class="bi bi-info-circle"></i> Login va parolni admin dan oling
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

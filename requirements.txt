@@ -1,0 +1,28 @@
+# Django - Asosiy web framework
+Django>=5.2.0,<6.0
+
+# Pillow - Rasmlar bilan ishlash uchun (Talaba modelidagi ImageField uchun kerak)
+Pillow>=10.0.0
+
+# Face Recognition uchun
+deepface>=0.0.79
+opencv-python>=4.8.0
+tensorflow>=2.13.0
+tf-keras>=2.15.0
+
+# Excel export uchun
+openpyxl>=3.1.0
+
+# Environment variables uchun (Production uchun kerak)
+python-decouple>=3.8
+
+# PostgreSQL uchun (Production database)
+psycopg2-binary>=2.9.0
+
+# Production server uchun
+gunicorn>=21.2.0
+whitenoise>=6.6.0
+
+# Django extensions - Development uchun qo'shimcha funksiyalar (ixtiyoriy)
+# django-extensions>=3.2
+

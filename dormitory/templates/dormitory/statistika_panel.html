@@ -1,0 +1,677 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistika Paneli - Yotoqxona Boshqaruv Tizimi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .alert-ball {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+        }
+        .danger-ball {
+            background: #f8d7da;
+            border-left: 5px solid #dc3545;
+        }
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .stat-card.clickable {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .stat-card.clickable:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+        .talabalar-list {
+            display: none;
+        }
+        .talabalar-list.active {
+            display: block;
+        }
+        .container-fluid {
+            max-width: 1400px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-graph-up"></i> Statistika Paneli
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link text-white me-3" href="{% url 'dormitory:statistika_panel' %}">
+                    <i class="bi bi-graph-up"></i> Statistika
+                </a>
+                <a class="nav-link text-white me-3" href="{% url 'dormitory:ttj_jonli_holati' %}">
+                    <i class="bi bi-building"></i> TTJ Jonli Holati
+                </a>
+                <span class="nav-link text-white me-3">
+                    <i class="bi bi-person-circle"></i> {{ statistika_user.familya }} {{ statistika_user.ism }}
+                </span>
+                <a class="nav-link" href="{% url 'dormitory:statistika_logout' %}">
+                    <i class="bi bi-box-arrow-right"></i> Chiqish
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <!-- Excel Export - Eng Yuqorida -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="stat-card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; border: 3px solid #fff;">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <div class="mb-3 mb-md-0">
+                            <h3 class="mb-2"><i class="bi bi-file-earmark-excel"></i> Barcha Talabalar Excel Fayli</h3>
+                            <p class="mb-0 opacity-90" style="font-size: 1.1rem;">
+                                Barcha talabalar ma'lumotlarini, haftalik statistikani va barcha ma'lumotlarni Excel formatida yuklab oling
+                            </p>
+                        </div>
+                        <a href="{% url 'dormitory:statistika_excel_export' 'all' %}" class="btn btn-light btn-lg px-5 py-3" style="font-size: 1.2rem; font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+                            <i class="bi bi-download"></i> Excel Faylini Yuklab Olish
+                        </a>
+                    </div>
+                    <div class="mt-3 pt-3" style="border-top: 1px solid rgba(255,255,255,0.3);">
+                        <small class="opacity-75">
+                            <i class="bi bi-info-circle"></i> Excel faylida quyidagilar bo'ladi: Barcha talabalar (to'liq ma'lumotlar), Haftalik statistika (4 hafta), Umumiy statistika, Fakultet/TTJ statistikasi
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Umumiy Statistika -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stat-card text-center">
+                    <i class="bi bi-people" style="font-size: 3rem; color: #667eea;"></i>
+                    <div class="stat-number">{{ total_talabalar }}</div>
+                    <p class="text-muted mb-0 fs-5">Jami talabalar</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card text-center">
+                    <i class="bi bi-check-circle" style="font-size: 3rem; color: #28a745;"></i>
+                    <div class="stat-number" style="color: #28a745;">{{ ruxsat_etilgan }}</div>
+                    <p class="text-muted mb-0 fs-5">Ruxsat etilgan</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card text-center">
+                    <i class="bi bi-x-circle" style="font-size: 3rem; color: #dc3545;"></i>
+                    <div class="stat-number" style="color: #dc3545;">{{ ruxsat_etilmagan }}</div>
+                    <p class="text-muted mb-0 fs-5">Ruxsat etilmagan</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card text-center">
+                    <i class="bi bi-exclamation-triangle" style="font-size: 3rem; color: #dc3545;"></i>
+                    <div class="stat-number" style="color: #dc3545;">{{ zero_ball }}</div>
+                    <p class="text-muted mb-0 fs-5">0 ball talabalar</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ball Kartochkalar -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="stat-card danger-ball clickable" onclick="toggleTalabalarList('zero_ball')">
+                    <div class="text-center">
+                        <i class="bi bi-x-circle-fill" style="font-size: 3rem; color: #dc3545;"></i>
+                        <div class="stat-number" style="color: #dc3545;">{{ zero_ball }}</div>
+                        <p class="text-muted mb-0 fs-5">0 ball talabalar</p>
+                        <i class="bi bi-chevron-down mt-2" id="zero_ball_icon" style="font-size: 1.5rem;"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card alert-ball clickable" onclick="toggleTalabalarList('low_ball')">
+                    <div class="text-center">
+                        <i class="bi bi-exclamation-circle-fill" style="font-size: 3rem; color: #ffc107;"></i>
+                        <div class="stat-number" style="color: #ffc107;">{{ low_ball }}</div>
+                        <p class="text-muted mb-0 fs-5">1-3 ball talabalar</p>
+                        <i class="bi bi-chevron-down mt-2" id="low_ball_icon" style="font-size: 1.5rem;"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card text-center">
+                    <i class="bi bi-check-circle-fill" style="font-size: 3rem; color: #28a745;"></i>
+                    <div class="stat-number" style="color: #28a745;">{{ high_ball }}</div>
+                    <p class="text-muted mb-0 fs-5">4+ ball talabalar</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grafiklar -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <h5 class="mb-3"><i class="bi bi-pie-chart"></i> Ball Statistikasi</h5>
+                    <canvas id="ballChart" height="250"></canvas>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <h5 class="mb-3"><i class="bi bi-bar-chart"></i> Status Statistikasi</h5>
+                    <canvas id="statusChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 0 Ball Talabalar Ro'yxati -->
+        {% if zero_ball_talabalar %}
+        <div class="row mb-4 talabalar-list" id="zero_ball_list">
+            <div class="col-12">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0">
+                            <i class="bi bi-x-circle-fill text-danger"></i> 
+                            0 Ball Talabalar Ro'yxati ({{ zero_ball_talabalar.count }})
+                        </h4>
+                        <button class="btn btn-outline-danger btn-lg" onclick="window.location.href='{% url 'dormitory:statistika_excel_export' 'zero_ball' %}'">
+                            <i class="bi bi-file-excel"></i> Excel'ga yuklash
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Rasm</th>
+                                    <th>F.I.O</th>
+                                    <th>Fakultet</th>
+                                    <th>Kurs</th>
+                                    <th>Guruh</th>
+                                    <th>TTJ</th>
+                                    <th>Manzil</th>
+                                    <th>Status</th>
+                                    <th>Telefon</th>
+                                    <th>Mas'ul Tyutor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for talaba in zero_ball_talabalar %}
+                                <tr>
+                                    <td>
+                                        {% if talaba.rasm %}
+                                            <img src="{{ talaba.rasm.url }}" alt="{{ talaba.get_full_name }}" 
+                                                 style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">
+                                        {% else %}
+                                            <div style="width: 50px; height: 50px; border-radius: 50%; background: #e0e0e0; display: flex; align-items: center; justify-content: center;">
+                                                <i class="bi bi-person" style="font-size: 24px; color: #999;"></i>
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td><strong>{{ talaba.familya }} {{ talaba.ism }} {{ talaba.otasining_ismi }}</strong></td>
+                                    <td>{{ talaba.fakultet }}</td>
+                                    <td><span class="badge bg-secondary">{{ talaba.kurs }}-kurs</span></td>
+                                    <td><span class="badge bg-info">{{ talaba.guruh }}</span></td>
+                                    <td>TTJ-{{ talaba.ttj }}</td>
+                                    <td>{{ talaba.qavat }}-qavat, {{ talaba.xona }}-xona</td>
+                                    <td>
+                                        {% if talaba.status == 'ruxsat_etilgan' %}
+                                            <span class="badge bg-success">Ruxsat etilgan</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Ruxsat etilmagan</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ talaba.telefon|default:"-" }}</td>
+                                    <td>{{ talaba.masul_tyutor|default:"-" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 1-3 Ball Talabalar Ro'yxati -->
+        {% if low_ball_talabalar %}
+        <div class="row mb-4 talabalar-list" id="low_ball_list">
+            <div class="col-12">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0">
+                            <i class="bi bi-exclamation-triangle-fill text-warning"></i> 
+                            1-3 Ball Talabalar Ro'yxati ({{ low_ball_talabalar.count }})
+                        </h4>
+                        <button class="btn btn-outline-warning btn-lg" onclick="window.location.href='{% url 'dormitory:statistika_excel_export' 'low_ball' %}'">
+                            <i class="bi bi-file-excel"></i> Excel'ga yuklash
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Rasm</th>
+                                    <th>F.I.O</th>
+                                    <th>Ball</th>
+                                    <th>Fakultet</th>
+                                    <th>Kurs</th>
+                                    <th>Guruh</th>
+                                    <th>TTJ</th>
+                                    <th>Manzil</th>
+                                    <th>Status</th>
+                                    <th>Telefon</th>
+                                    <th>Mas'ul Tyutor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for talaba in low_ball_talabalar %}
+                                <tr>
+                                    <td>
+                                        {% if talaba.rasm %}
+                                            <img src="{{ talaba.rasm.url }}" alt="{{ talaba.get_full_name }}" 
+                                                 style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">
+                                        {% else %}
+                                            <div style="width: 50px; height: 50px; border-radius: 50%; background: #e0e0e0; display: flex; align-items: center; justify-content: center;">
+                                                <i class="bi bi-person" style="font-size: 24px; color: #999;"></i>
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td><strong>{{ talaba.familya }} {{ talaba.ism }} {{ talaba.otasining_ismi }}</strong></td>
+                                    <td>
+                                        {% if talaba.ball == 0 %}
+                                            <span class="badge bg-danger fs-6">{{ talaba.ball }}</span>
+                                        {% elif talaba.ball <= 3 %}
+                                            <span class="badge bg-warning text-dark fs-6">{{ talaba.ball }}</span>
+                                        {% else %}
+                                            <span class="badge bg-success fs-6">{{ talaba.ball }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ talaba.fakultet }}</td>
+                                    <td><span class="badge bg-secondary">{{ talaba.kurs }}-kurs</span></td>
+                                    <td><span class="badge bg-info">{{ talaba.guruh }}</span></td>
+                                    <td>TTJ-{{ talaba.ttj }}</td>
+                                    <td>{{ talaba.qavat }}-qavat, {{ talaba.xona }}-xona</td>
+                                    <td>
+                                        {% if talaba.status == 'ruxsat_etilgan' %}
+                                            <span class="badge bg-success">Ruxsat etilgan</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Ruxsat etilmagan</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ talaba.telefon|default:"-" }}</td>
+                                    <td>{{ talaba.masul_tyutor|default:"-" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- TTJ Davomat Statistikasi -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0"><i class="bi bi-calendar-check"></i> TTJ Davomat Statistikasi (Oxirgi 7 kun)</h4>
+                        <a href="{% url 'dormitory:statistika_excel_export' 'all' %}" class="btn btn-success">
+                            <i class="bi bi-file-excel"></i> Excel'ga yuklash
+                        </a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>TTJ</th>
+                                    <th>Jami talabalar</th>
+                                    <th>Kirishlar (7 kun)</th>
+                                    <th>Ball ajratilgan (7 kun)</th>
+                                    <th>Davomat %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for davomat in ttj_davomat %}
+                                <tr>
+                                    <td><strong>TTJ-{{ davomat.ttj_num }}</strong></td>
+                                    <td>{{ davomat.total_talabalar }}</td>
+                                    <td><span class="badge bg-success fs-6">{{ davomat.kirishlar }}</span></td>
+                                    <td><span class="badge bg-danger fs-6">{{ davomat.ball_ajratilganlar }}</span></td>
+                                    <td>
+                                        {% if davomat.foiz >= 80 %}
+                                            <span class="badge bg-success fs-6">{{ davomat.foiz }}%</span>
+                                        {% elif davomat.foiz >= 50 %}
+                                            <span class="badge bg-warning text-dark fs-6">{{ davomat.foiz }}%</span>
+                                        {% else %}
+                                            <span class="badge bg-danger fs-6">{{ davomat.foiz }}%</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grafiklar - TTJ Davomat -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="chart-container">
+                    <h5 class="mb-3"><i class="bi bi-bar-chart-line"></i> TTJ Davomat Grafigi (Oxirgi 7 kun)</h5>
+                    <canvas id="ttjDavomatChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Haftalik Statistika -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0"><i class="bi bi-calendar-week"></i> Haftalik Statistika (Oxirgi 4 hafta)</h4>
+                        <a href="{% url 'dormitory:statistika_excel_export' 'all' %}" class="btn btn-success">
+                            <i class="bi bi-file-excel"></i> Excel'ga yuklash
+                        </a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Hafta</th>
+                                    <th>Qalqon Tekshiruvlari</th>
+                                    <th>Kirishlar</th>
+                                    <th>Ball ajratilgan</th>
+                                    <th>Qaytarilgan</th>
+                                    <th>TTJ Davomat</th>
+                                    <th>Kelganlar</th>
+                                    <th>Kelmaganlar</th>
+                                    <th>Kechikkanlar</th>
+                                    <th>Tekshirilgan talabalar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for hafta in haftalik_stats reversed %}
+                                <tr>
+                                    <td>
+                                        <strong>Hafta {{ hafta.hafta_num }}</strong><br>
+                                        <small class="text-muted">
+                                            {{ hafta.start_date|date:"d.m" }} - {{ hafta.end_date|date:"d.m.Y" }}
+                                        </small>
+                                    </td>
+                                    <td><span class="badge bg-primary fs-6">{{ hafta.jami_tekshiruvlar }}</span></td>
+                                    <td><span class="badge bg-success fs-6">{{ hafta.kirishlar }}</span></td>
+                                    <td><span class="badge bg-warning text-dark fs-6">{{ hafta.ball_ajratilganlar }}</span></td>
+                                    <td><span class="badge bg-danger fs-6">{{ hafta.qaytarilganlar }}</span></td>
+                                    <td><span class="badge bg-info fs-6">{{ hafta.jami_davomat }}</span></td>
+                                    <td><span class="badge bg-success fs-6">{{ hafta.kelganlar }}</span></td>
+                                    <td><span class="badge bg-danger fs-6">{{ hafta.kelmaganlar }}</span></td>
+                                    <td><span class="badge bg-warning text-dark fs-6">{{ hafta.kechikkanlar }}</span></td>
+                                    <td><span class="badge bg-secondary fs-6">{{ hafta.tekshirilgan_talabalar }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Haftalik Hisobot -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-2"><i class="bi bi-file-excel"></i> Haftalik Hisobot</h4>
+                            <p class="mb-0 opacity-75">Barcha statistika ma'lumotlarini Excel formatida yuklab oling (Barcha talabalar + Haftalik statistika)</p>
+                        </div>
+                        <a href="{% url 'dormitory:statistika_excel_export' 'all' %}" class="btn btn-light btn-lg">
+                            <i class="bi bi-file-earmark-excel"></i> Barcha Ma'lumotlarni Excel'ga Yuklash
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fakultet Bo'yicha Statistika -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="stat-card">
+                    <h4 class="mb-3"><i class="bi bi-building"></i> Fakultet Bo'yicha Statistika</h4>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Fakultet</th>
+                                    <th>Jami</th>
+                                    <th>Ruxsat etilgan</th>
+                                    <th>Ruxsat etilmagan</th>
+                                    <th>0 ball</th>
+                                    <th>1-3 ball</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in fakultet_stats %}
+                                <tr>
+                                    <td><strong>{{ stat.nom }}</strong></td>
+                                    <td>{{ stat.talabalar_soni }}</td>
+                                    <td><span class="badge bg-success fs-6">{{ stat.ruxsat_etilgan_soni }}</span></td>
+                                    <td><span class="badge bg-danger fs-6">{{ stat.ruxsat_etilmagan_soni }}</span></td>
+                                    <td><span class="badge bg-danger fs-6">{{ stat.zero_ball_soni }}</span></td>
+                                    <td><span class="badge bg-warning text-dark fs-6">{{ stat.low_ball_soni }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TTJ Bo'yicha Statistika -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="stat-card">
+                    <h4 class="mb-3"><i class="bi bi-house-door"></i> TTJ Bo'yicha Statistika</h4>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>TTJ</th>
+                                    <th>Jami</th>
+                                    <th>Ruxsat etilgan</th>
+                                    <th>Ruxsat etilmagan</th>
+                                    <th>0 ball</th>
+                                    <th>1-3 ball</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in ttj_stats %}
+                                <tr>
+                                    <td><strong>TTJ-{{ stat.ttj_num }}</strong></td>
+                                    <td>{{ stat.total }}</td>
+                                    <td><span class="badge bg-success fs-6">{{ stat.ruxsat_etilgan }}</span></td>
+                                    <td><span class="badge bg-danger fs-6">{{ stat.ruxsat_etilmagan }}</span></td>
+                                    <td><span class="badge bg-danger fs-6">{{ stat.zero_ball }}</span></td>
+                                    <td><span class="badge bg-warning text-dark fs-6">{{ stat.low_ball }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kurs Bo'yicha Statistika -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="stat-card">
+                    <h4 class="mb-3"><i class="bi bi-book"></i> Kurs Bo'yicha Statistika</h4>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Kurs</th>
+                                    <th>Jami</th>
+                                    <th>0 ball</th>
+                                    <th>1-3 ball</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in kurs_stats %}
+                                <tr>
+                                    <td><strong>{{ stat.kurs }}-kurs</strong></td>
+                                    <td>{{ stat.total }}</td>
+                                    <td><span class="badge bg-danger fs-6">{{ stat.zero_ball }}</span></td>
+                                    <td><span class="badge bg-warning text-dark fs-6">{{ stat.low_ball }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Ball Statistikasi Grafigi
+        const ballCtx = document.getElementById('ballChart').getContext('2d');
+        new Chart(ballCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['0 ball', '1-3 ball', '4+ ball'],
+                datasets: [{
+                    data: [{{ zero_ball }}, {{ low_ball }}, {{ high_ball }}],
+                    backgroundColor: ['#dc3545', '#ffc107', '#28a745'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Status Statistikasi Grafigi
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+        new Chart(statusCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Ruxsat etilgan', 'Ruxsat etilmagan'],
+                datasets: [{
+                    label: 'Talabalar soni',
+                    data: [{{ ruxsat_etilgan }}, {{ ruxsat_etilmagan }}],
+                    backgroundColor: ['#28a745', '#dc3545'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // TTJ Davomat Grafigi
+        const ttjDavomatCtx = document.getElementById('ttjDavomatChart').getContext('2d');
+        new Chart(ttjDavomatCtx, {
+            type: 'bar',
+            data: {
+                labels: [{% for davomat in ttj_davomat %}'TTJ-{{ davomat.ttj_num }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+                datasets: [{
+                    label: 'Kirishlar (7 kun)',
+                    data: [{% for davomat in ttj_davomat %}{{ davomat.kirishlar }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                    backgroundColor: '#28a745',
+                    borderWidth: 1
+                }, {
+                    label: 'Ball ajratilgan (7 kun)',
+                    data: [{% for davomat in ttj_davomat %}{{ davomat.ball_ajratilganlar }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                    backgroundColor: '#dc3545',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                }
+            }
+        });
+
+        // Talabalar ro'yxatini ko'rsatish/yashirish
+        function toggleTalabalarList(type) {
+            const list = document.getElementById(type + '_list');
+            const icon = document.getElementById(type + '_icon');
+            
+            if (list.classList.contains('active')) {
+                list.classList.remove('active');
+                icon.classList.remove('bi-chevron-up');
+                icon.classList.add('bi-chevron-down');
+            } else {
+                list.classList.add('active');
+                icon.classList.remove('bi-chevron-down');
+                icon.classList.add('bi-chevron-up');
+                // Smooth scroll to the list
+                list.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+    </script>
+</body>
+</html>
+

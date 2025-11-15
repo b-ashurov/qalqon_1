@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fakultet Paneli - {{ fakultet.nom }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: #f5f7fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .stat-card {
+            border-radius: 15px;
+            transition: transform 0.3s;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .stat-icon {
+            font-size: 2.5rem;
+            opacity: 0.8;
+        }
+        .filter-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark navbar-expand-lg mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-bank"></i> {{ fakultet.nom }}
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link text-white me-3" href="{% url 'dormitory:talaba_add' %}">
+                    <i class="bi bi-plus-circle"></i> Talaba qo'shish
+                </a>
+                <a class="nav-link text-white" href="{% url 'dormitory:logout' %}">
+                    <i class="bi bi-box-arrow-right"></i> Chiqish
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Xabarlar -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Statistikalar -->
+        <div class="row mb-4">
+            <div class="col-md-4 mb-3">
+                <div class="card stat-card text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-subtitle mb-2">Jami talabalar</h6>
+                                <h2 class="mb-0">{{ total_talabalar }}</h2>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card stat-card text-white" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-subtitle mb-2">Ruxsat etilgan</h6>
+                                <h2 class="mb-0">{{ ruxsat_etilgan }}</h2>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="bi bi-check-circle-fill"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card stat-card text-white" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-subtitle mb-2">Ruxsat etilmagan</h6>
+                                <h2 class="mb-0">{{ ruxsat_etilmagan }}</h2>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="bi bi-x-circle-fill"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter paneli -->
+        <div class="card filter-card mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-funnel"></i> Filter</h5>
+            </div>
+            <div class="card-body">
+                <form method="GET" action="{% url 'dormitory:fakultet_dashboard' %}" class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Qidirish</label>
+                        <input type="text" name="search" class="form-control" placeholder="Ism, familiya, guruh..." value="{{ search_query }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Mas'ul tyutor</label>
+                        <input type="text" name="tyutor" class="form-control" placeholder="Tyutor ismi..." value="{{ tyutor_filter }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Kurs</label>
+                        <select name="kurs" class="form-select">
+                            <option value="">Barchasi</option>
+                            <option value="1" {% if kurs_filter == "1" %}selected{% endif %}>1-kurs</option>
+                            <option value="2" {% if kurs_filter == "2" %}selected{% endif %}>2-kurs</option>
+                            <option value="3" {% if kurs_filter == "3" %}selected{% endif %}>3-kurs</option>
+                            <option value="4" {% if kurs_filter == "4" %}selected{% endif %}>4-kurs</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Guruh</label>
+                        <input type="text" name="guruh" class="form-control" placeholder="Guruh..." value="{{ guruh_filter }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="">Barchasi</option>
+                            <option value="ruxsat_etilgan" {% if status_filter == "ruxsat_etilgan" %}selected{% endif %}>Ruxsat etilgan</option>
+                            <option value="ruxsat_etilmagan" {% if status_filter == "ruxsat_etilmagan" %}selected{% endif %}>Ruxsat etilmagan</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                    {% if tyutor_filter or kurs_filter or guruh_filter or status_filter or search_query %}
+                    <div class="col-12">
+                        <a href="{% url 'dormitory:fakultet_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-x-circle"></i> Filterni tozalash
+                        </a>
+                    </div>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+
+        <!-- Talabalar ro'yxati -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-list-ul"></i> Talabalar ro'yxati ({{ talabalar.count }})</h5>
+            </div>
+            <div class="card-body">
+                {% if talabalar %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Rasm</th>
+                                    <th>F.I.O</th>
+                                    <th>Kurs</th>
+                                    <th>Guruh</th>
+                                    <th>TTJ</th>
+                                    <th>Manzil</th>
+                                    <th>Status</th>
+                                    <th>Ball</th>
+                                    <th>Telefon</th>
+                                    <th>Mas'ul tyutor</th>
+                                    <th>Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for talaba in talabalar %}
+                                <tr>
+                                    <td>
+                                        {% if talaba.rasm %}
+                                            <img src="{{ talaba.rasm.url }}" alt="{{ talaba.get_full_name }}" 
+                                                 style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">
+                                        {% else %}
+                                            <div style="width: 50px; height: 50px; border-radius: 50%; background: #e0e0e0; display: flex; align-items: center; justify-content: center;">
+                                                <i class="bi bi-person" style="font-size: 24px; color: #999;"></i>
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong>{{ talaba.familya }} {{ talaba.ism }} {{ talaba.otasining_ismi }}</strong>
+                                    </td>
+                                    <td><span class="badge bg-secondary">{{ talaba.kurs }}-kurs</span></td>
+                                    <td><span class="badge bg-info">{{ talaba.guruh }}</span></td>
+                                    <td>TTJ-{{ talaba.ttj }}</td>
+                                    <td>{{ talaba.qavat }}-qavat, {{ talaba.xona }}-xona</td>
+                                    <td>
+                                        {% if talaba.status == 'ruxsat_etilgan' %}
+                                            <span class="badge bg-success">Ruxsat etilgan</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Ruxsat etilmagan</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if talaba.ball == 0 %}
+                                            <span class="badge bg-danger">{{ talaba.ball }}</span>
+                                        {% elif talaba.ball <= 3 %}
+                                            <span class="badge bg-warning text-dark">{{ talaba.ball }}</span>
+                                        {% else %}
+                                            <span class="badge bg-success">{{ talaba.ball }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if talaba.telefon %}
+                                            <a href="tel:{{ talaba.telefon }}">{{ talaba.telefon }}</a>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if talaba.masul_tyutor %}
+                                            {{ talaba.masul_tyutor }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'dormitory:talaba_edit' talaba.id %}" class="btn btn-outline-primary" title="Tahrirlash">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <button onclick="resetBall({{ talaba.id }}, '{{ talaba.get_full_name }}')" 
+                                                    class="btn btn-outline-warning" title="Ballni reset qilish (10 ga)">
+                                                <i class="bi bi-arrow-clockwise"></i>
+                                            </button>
+                                            <a href="{% url 'dormitory:talaba_delete' talaba.id %}" class="btn btn-outline-danger" title="O'chirish">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        {% if tyutor_filter or kurs_filter or guruh_filter or status_filter or search_query %}
+                            Filtr bo'yicha talabalar topilmadi.
+                        {% else %}
+                            Hozircha talabalar mavjud emas. <a href="{% url 'dormitory:talaba_add' %}" class="alert-link">Birinchi talabani qo'shing</a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        function resetBall(talabaId, talabaName) {
+            if (!confirm(`${talabaName} balini 10 ga tiklashni xohlaysizmi?`)) {
+                return;
+            }
+            
+            const formData = new FormData();
+            const csrftoken = getCookie('csrftoken');
+            
+            fetch(`/fakultet/talaba/${talabaId}/ball-reset/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`✅ ${data.message}`);
+                    location.reload();
+                } else {
+                    alert('❌ Xatolik: ' + (data.error || 'Ball reset qilinmadi'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('❌ Xatolik yuz berdi!');
+            });
+        }
+    </script>
+</body>
+</html>

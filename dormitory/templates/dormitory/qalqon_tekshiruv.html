@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Tekshiruv Paneli - {{ qalqon.nom }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --dark-bg: #0a0e27;
+            --dark-card: #141b2d;
+            --dark-card-hover: #1a2332;
+            --accent-purple: #7c3aed;
+            --accent-pink: #ec4899;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-yellow: #f59e0b;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --border-color: rgba(124, 58, 237, 0.3);
+        }
+        
+        body {
+            background: var(--dark-bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.15) 0px, transparent 50%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-primary);
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(124, 58, 237, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: pulse 8s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .navbar {
+            background: rgba(20, 27, 45, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-pink) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .navbar-brand i {
+            font-size: 1.8rem;
+            -webkit-text-fill-color: var(--accent-purple);
+            filter: drop-shadow(0 0 10px rgba(124, 58, 237, 0.5));
+        }
+        
+        .nav-link {
+            color: var(--text-secondary) !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin: 0 0.25rem;
+        }
+        
+        .nav-link:hover {
+            color: var(--text-primary) !important;
+            background: rgba(124, 58, 237, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .nav-link i {
+            margin-right: 0.5rem;
+        }
+        
+        .tekshiruv-container {
+            background: var(--dark-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .tekshiruv-container h2 {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        
+        .tekshiruv-container h2 i {
+            color: var(--accent-cyan);
+            filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.5));
+        }
+        
+        /* Mobile responsive - Container */
+        @media (max-width: 768px) {
+            .tekshiruv-container {
+                padding: 1rem;
+                margin: 1rem 0.5rem;
+                border-radius: 15px;
+            }
+            body {
+                padding: 0.5rem;
+            }
+        }
+        .camera-box {
+            background: var(--dark-bg);
+            border: 2px dashed var(--border-color);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .camera-box:hover {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 30px rgba(124, 58, 237, 0.3);
+        }
+        
+        #cameraPlaceholder h5 {
+            color: var(--text-primary);
+            margin-top: 1rem;
+        }
+        
+        #cameraPlaceholder p {
+            color: var(--text-secondary);
+        }
+        
+        #cameraPlaceholder i {
+            color: var(--accent-purple);
+            filter: drop-shadow(0 0 20px rgba(124, 58, 237, 0.5));
+        }
+        
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            .camera-box {
+                padding: 1rem;
+                min-height: 200px;
+                border-radius: 10px;
+            }
+            .tekshiruv-container {
+                padding: 1rem;
+                margin: 1rem 0;
+            }
+            .camera-controls {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                justify-content: center;
+            }
+            .camera-controls .btn {
+                font-size: 0.875rem;
+                padding: 0.5rem 1rem;
+                margin: 0.25rem;
+            }
+            #videoPreview {
+                max-width: 100%;
+                height: auto;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .camera-box {
+                padding: 0.75rem;
+                min-height: 180px;
+            }
+            .camera-controls {
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+                width: 100%;
+            }
+            .camera-controls .btn {
+                width: 100%;
+                margin: 0;
+            }
+        }
+        
+        #videoPreview {
+            width: 100%;
+            max-width: 640px;
+            height: auto;
+            border-radius: 10px;
+            display: none;
+            object-fit: cover;
+        }
+        #canvas {
+            display: none;
+        }
+        .camera-controls {
+            margin-top: 1rem;
+            z-index: 10;
+            position: relative;
+            width: 100%;
+        }
+        .search-box {
+            background: var(--dark-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .search-box h5 {
+            color: var(--text-primary);
+        }
+        
+        .search-box h5 i {
+            color: var(--accent-cyan);
+        }
+        
+        .form-control {
+            background: var(--dark-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            min-height: 48px;
+            width: 100%;
+        }
+        
+        .form-control:focus {
+            background: var(--dark-bg);
+            border-color: var(--accent-purple);
+            color: var(--text-primary);
+            box-shadow: 0 0 0 0.2rem rgba(124, 58, 237, 0.25);
+            outline: none;
+        }
+        
+        .form-control::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+        
+        .form-control-lg {
+            padding: 1rem 1.25rem;
+            font-size: 1.125rem;
+            min-height: 56px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-pink) 100%);
+            border: none;
+            border-radius: 10px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(124, 58, 237, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--accent-green) 0%, #059669 100%);
+            border: none;
+            border-radius: 10px;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, #0891b2 100%);
+            border: none;
+            border-radius: 10px;
+        }
+        
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(6, 182, 212, 0.4);
+        }
+        
+        .btn-secondary {
+            background: var(--dark-card-hover);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 10px;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--dark-card);
+            border-color: var(--accent-purple);
+            transform: translateY(-2px);
+        }
+        
+        /* Mobile responsive - Search box */
+        @media (max-width: 768px) {
+            .search-box {
+                padding: 1.25rem;
+                margin-top: 1rem;
+            }
+            
+            .search-box h5 {
+                font-size: 1.1rem;
+                margin-bottom: 1rem;
+            }
+            
+            .search-box .input-group {
+                flex-direction: column !important;
+                gap: 0.75rem;
+                width: 100%;
+                display: flex !important;
+            }
+            
+            .search-box .input-group .form-control {
+                border-radius: 12px !important;
+                margin-bottom: 0 !important;
+                padding: 1rem 1.25rem !important;
+                font-size: 1rem !important;
+                min-height: 52px !important;
+                width: 100% !important;
+                display: block !important;
+                flex: none !important;
+                box-sizing: border-box !important;
+            }
+            
+            .search-box .input-group .form-control-lg {
+                padding: 1rem 1.25rem !important;
+                font-size: 1rem !important;
+                min-height: 52px !important;
+            }
+            
+            .search-box .input-group .btn {
+                border-radius: 12px !important;
+                width: 100% !important;
+                padding: 1rem !important;
+                font-size: 1rem !important;
+                min-height: 52px !important;
+                margin-top: 0 !important;
+                flex: none !important;
+                box-sizing: border-box !important;
+            }
+        }
+        .result-card {
+            background: var(--dark-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+            display: none;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+        
+        .result-card .card {
+            background: var(--dark-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            color: var(--text-primary);
+        }
+        
+        .result-card .card-body {
+            color: var(--text-primary);
+        }
+        
+        .result-card .text-muted {
+            color: var(--text-secondary) !important;
+        }
+        
+        .result-card h3,
+        .result-card h5,
+        .result-card h6 {
+            color: var(--text-primary);
+        }
+        
+        .result-card .border-primary {
+            border-color: rgba(6, 182, 212, 0.3) !important;
+        }
+        
+        .result-card .border-info {
+            border-color: rgba(6, 182, 212, 0.3) !important;
+        }
+        
+        .result-card .border-success {
+            border-color: rgba(16, 185, 129, 0.3) !important;
+        }
+        
+        .result-card .border-warning {
+            border-color: rgba(245, 158, 11, 0.3) !important;
+        }
+        
+        .result-card .img-thumbnail {
+            border: 3px solid var(--border-color);
+        }
+        
+        .result-card .bg-light {
+            background: var(--dark-card) !important;
+        }
+        
+        .result-card .bg-light i {
+            color: var(--text-secondary) !important;
+        }
+        
+        .result-card .btn-success {
+            background: linear-gradient(135deg, var(--accent-green) 0%, #059669 100%);
+            border: none;
+        }
+        
+        .result-card .btn-danger {
+            background: linear-gradient(135deg, var(--accent-red) 0%, #dc2626 100%);
+            border: none;
+        }
+        
+        .badge.bg-success {
+            background: rgba(16, 185, 129, 0.2) !important;
+            color: var(--accent-green) !important;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .badge.bg-danger {
+            background: rgba(239, 68, 68, 0.2) !important;
+            color: var(--accent-red) !important;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        /* Mobile responsive - Result card */
+        @media (max-width: 768px) {
+            .result-card {
+                padding: 1rem;
+                margin-top: 1rem;
+            }
+            .result-card .card {
+                margin-bottom: 0.75rem;
+            }
+            .result-card .btn {
+                width: 100%;
+                margin: 0.25rem 0;
+                padding: 0.75rem;
+                font-size: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .result-card {
+                padding: 0.75rem;
+            }
+            .result-card img {
+                width: 120px !important;
+                height: 120px !important;
+            }
+        }
+        /* Ball doira ko'rinishi */
+        .ball-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-weight: 700;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+            position: relative;
+            filter: drop-shadow(0 0 20px currentColor);
+        }
+        .ball-circle.ball-high {
+            background: linear-gradient(135deg, var(--accent-green) 0%, #059669 100%);
+            color: white;
+        }
+        .ball-circle.ball-medium {
+            background: linear-gradient(135deg, var(--accent-yellow) 0%, #d97706 100%);
+            color: white;
+        }
+        .ball-circle.ball-low {
+            background: linear-gradient(135deg, var(--accent-red) 0%, #dc2626 100%);
+            color: white;
+        }
+        .ball-value {
+            font-size: 2.5rem;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+        .ball-label {
+            font-size: 0.75rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        @media (max-width: 768px) {
+            .ball-circle {
+                width: 100px;
+                height: 100px;
+            }
+            .ball-value {
+                font-size: 2rem;
+            }
+            .ball-label {
+                font-size: 0.65rem;
+            }
+        }
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0.75rem 0;
+            }
+            
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+            
+            .navbar-nav {
+                flex-direction: column;
+                gap: 0.5rem;
+                margin-top: 1rem;
+            }
+            
+            .nav-link {
+                width: 100%;
+                text-align: center;
+                margin: 0;
+            }
+            
+            .tekshiruv-container {
+                padding: 1rem;
+                margin: 1rem;
+            }
+            
+            .camera-box {
+                min-height: 250px;
+                padding: 2rem 1rem;
+            }
+            
+            .search-box {
+                padding: 1rem;
+            }
+            
+            .result-card {
+                padding: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .tekshiruv-container {
+                padding: 0.875rem;
+                margin: 0.5rem;
+            }
+            
+            .camera-box {
+                padding: 1rem;
+                min-height: 200px;
+            }
+            
+            .search-box {
+                padding: 1rem;
+            }
+            
+            .search-box .input-group .form-control {
+                padding: 0.875rem 1rem !important;
+                font-size: 0.95rem !important;
+                min-height: 48px !important;
+            }
+            
+            .search-box .input-group .btn {
+                padding: 0.875rem !important;
+                font-size: 0.95rem !important;
+                min-height: 48px !important;
+            }
+            
+            .ball-circle {
+                width: 100px;
+                height: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="content-wrapper">
+        <!-- Navbar -->
+        <nav class="navbar navbar-dark navbar-expand-lg">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="{% url 'dormitory:qalqon_dashboard' %}">
+                    <i class="bi bi-arrow-left"></i> {{ qalqon.nom }}
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
+                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"
+                        style="border: 1px solid var(--border-color);">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <div class="navbar-nav ms-auto">
+                        <a class="nav-link" href="{% url 'dormitory:qalqon_tarix' %}">
+                            <i class="bi bi-clock-history"></i> Tarix
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container">
+        <div class="tekshiruv-container">
+            <h2 class="text-center mb-4">
+                <i class="bi bi-camera-video"></i> Talaba Tekshiruv Paneli
+            </h2>
+
+            <!-- Kamera/Qidiruv -->
+            <div class="camera-box">
+                <video id="videoPreview" autoplay playsinline></video>
+                <canvas id="canvas"></canvas>
+                <div id="cameraPlaceholder">
+                    <i class="bi bi-camera" style="font-size: 4rem; margin-bottom: 1rem;"></i>
+                    <h5>Kamera orqali yuzni tanib olish</h5>
+                    <p>Kamerani yoqing va kadrni oling, yoki qo'lda qidiring</p>
+                </div>
+                
+                <!-- Tugmalar alohida - video ko'rsatilganda ham ko'rinadi -->
+                <div class="camera-controls mt-3 text-center" id="cameraControls">
+                    <button class="btn btn-primary me-2" onclick="startCamera('environment')" id="startCameraBtn">
+                        <i class="bi bi-camera-video"></i> Kamerani yoqish
+                    </button>
+                    <button class="btn btn-success me-2" onclick="captureAndRecognize()" id="captureBtn" style="display: none;">
+                        <i class="bi bi-camera-fill"></i> Kadrni olish
+                    </button>
+                    <button class="btn btn-info me-2" onclick="switchCamera()" id="switchCameraBtn" style="display: none;">
+                        <i class="bi bi-arrow-repeat"></i> Kamerani almashtirish
+                    </button>
+                    <button class="btn btn-secondary" onclick="stopCamera()" id="stopCameraBtn" style="display: none;">
+                        <i class="bi bi-camera-video-off"></i> Kamerani yopish
+                    </button>
+                </div>
+            </div>
+
+            <!-- Qo'lda qidirish -->
+            <div class="search-box">
+                <h5><i class="bi bi-search"></i> Yoki qo'lda qidiring</h5>
+                <div class="input-group mt-3">
+                    <input type="text" id="searchInput" class="form-control form-control-lg" 
+                           placeholder="Talaba ID yoki ism kiriting..." 
+                           onkeypress="handleSearchKeyPress(event)"
+                           style="flex: 1; min-width: 0;">
+                    <button class="btn btn-primary" type="button" onclick="searchTalaba()">
+                        <i class="bi bi-search"></i> Qidirish
+                    </button>
+                </div>
+            </div>
+
+            <!-- Natija -->
+            <div id="resultCard" class="result-card">
+                <div id="resultContent"></div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // CSRF token olish
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrftoken = getCookie('csrftoken');
+        
+        // Sahifa yuklanganda tugmalarni tekshirish
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📱 Sahifa yuklandi, tugmalarni tekshirish...');
+            const captureBtn = document.getElementById('captureBtn');
+            const stopBtn = document.getElementById('stopCameraBtn');
+            const startBtn = document.getElementById('startCameraBtn');
+            
+            console.log('captureBtn:', captureBtn ? '✅ Topildi' : '❌ Topilmadi');
+            console.log('stopBtn:', stopBtn ? '✅ Topildi' : '❌ Topilmadi');
+            console.log('startBtn:', startBtn ? '✅ Topildi' : '❌ Topilmadi');
+            
+            // Boshlang'ich history state
+            window.history.replaceState({ page: 'main' }, '', window.location.href);
+        });
+        
+        let stream = null;
+        let currentCamera = 'environment'; // Boshlang'ich: orqa kamera (rear)
+        
+        function startCamera(cameraType = 'environment') {
+            // Avval eski kamerani to'xtatish
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            
+            currentCamera = cameraType;
+            
+            // Mobil va desktop uchun kamera sozlamalari
+            // Device detection
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+            
+            let constraints = {
+                video: {
+                    facingMode: cameraType, // 'user' - old kamera, 'environment' - orqa kamera
+                }
+            };
+            
+            // Desktop uchun yuqori sifat
+            if (!isMobile) {
+                constraints.video.width = { ideal: 1280, min: 640 };
+                constraints.video.height = { ideal: 720, min: 480 };
+            } else {
+                // Mobile uchun optimallashtirilgan
+                constraints.video.width = { ideal: 640 };
+                constraints.video.height = { ideal: 480 };
+            }
+            
+            console.log('Kamera sozlamalari:', constraints);
+            console.log('Qurilma:', isMobile ? 'Mobile' : 'Desktop', isIOS ? '(iOS)' : '');
+            console.log('Kamera turi:', cameraType === 'user' ? 'Old kamera' : 'Orqa kamera');
+            
+            navigator.mediaDevices.getUserMedia(constraints)
+                .then(function(mediaStream) {
+                    stream = mediaStream;
+                    const video = document.getElementById('videoPreview');
+                    const placeholder = document.getElementById('cameraPlaceholder');
+                    const canvas = document.getElementById('canvas');
+                    
+                    video.srcObject = mediaStream;
+                    video.style.display = 'block';
+                    placeholder.style.display = 'none';
+                    
+                    // Mobile qurilmalarda to'liq ekran rejimini yoqish
+                    if (video.requestFullscreen) {
+                        // video.requestFullscreen(); // Ixtiyoriy - to'liq ekran
+                    }
+                    
+                    // Kadrni olish va kamerani yopish tugmalarini ko'rsatish
+                    const captureBtn = document.getElementById('captureBtn');
+                    const stopBtn = document.getElementById('stopCameraBtn');
+                    const switchBtn = document.getElementById('switchCameraBtn');
+                    const startBtn = document.getElementById('startCameraBtn');
+                    
+                    if (captureBtn) {
+                        captureBtn.style.setProperty('display', 'inline-block', 'important');
+                        captureBtn.style.setProperty('visibility', 'visible', 'important');
+                        captureBtn.disabled = false;
+                        captureBtn.innerHTML = '<i class="bi bi-camera-fill"></i> Kadrni olish';
+                        console.log('✅ Kadrni olish tugmasi ko\'rsatildi');
+                    } else {
+                        console.error('❌ captureBtn topilmadi!');
+                        alert('captureBtn topilmadi! HTML ni tekshiring.');
+                    }
+                    
+                    if (switchBtn) {
+                        switchBtn.style.setProperty('display', 'inline-block', 'important');
+                        switchBtn.style.setProperty('visibility', 'visible', 'important');
+                        console.log('✅ Kamerani almashtirish tugmasi ko\'rsatildi');
+                    }
+                    
+                    if (stopBtn) {
+                        stopBtn.style.setProperty('display', 'inline-block', 'important');
+                        stopBtn.style.setProperty('visibility', 'visible', 'important');
+                        console.log('✅ Kamerani yopish tugmasi ko\'rsatildi');
+                    } else {
+                        console.error('❌ stopCameraBtn topilmadi!');
+                        alert('stopCameraBtn topilmadi! HTML ni tekshiring.');
+                    }
+                    
+                    if (startBtn) {
+                        startBtn.style.setProperty('display', 'none', 'important');
+                        console.log('✅ Kamerani yoqish tugmasi yashirildi');
+                    } else {
+                        console.error('❌ startCameraBtn topilmadi!');
+                        alert('startCameraBtn topilmadi! HTML ni tekshiring.');
+                    }
+                    
+                    // Video o'lchamlari o'rnatilgandan keyin
+                    video.onloadedmetadata = function() {
+                        if (video.videoWidth > 0 && video.videoHeight > 0) {
+                            canvas.width = video.videoWidth;
+                            canvas.height = video.videoHeight;
+                            console.log(`Video o'lchamlari: ${canvas.width}x${canvas.height}`);
+                        }
+                    };
+                    
+                    console.log('Kamera ishga tushdi');
+                })
+                .catch(function(err) {
+                    alert('Kamerani ochishda xatolik: ' + err.message);
+                });
+        }
+        
+        function captureAndRecognize() {
+            console.log('captureAndRecognize() funksiyasi chaqirildi');
+            const video = document.getElementById('videoPreview');
+            const canvas = document.getElementById('canvas');
+            
+            if (!stream) {
+                alert('Kamerani avval yoqing!');
+                return;
+            }
+            
+            if (!video || video.readyState !== video.HAVE_ENOUGH_DATA) {
+                alert('Video hali tayyor emas! Bir oz kutib turing.');
+                return;
+            }
+            
+            // Canvas o'lchamlarini video o'lchamlariga moslash
+            if (canvas.width === 0 || canvas.height === 0) {
+                canvas.width = video.videoWidth || 640;
+                canvas.height = video.videoHeight || 480;
+            }
+            
+            // Canvas ga rasm chizish
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            // Rasm sifatini yaxshilash - kontrast va yoritishni oshirish
+            // Bu front/rear kamera farqini kamaytirishga yordam beradi
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            
+            // Kontrastni biroz oshirish (gamma correction)
+            for (let i = 0; i < data.length; i += 4) {
+                // RGB kanallari
+                data[i] = Math.min(255, Math.pow(data[i] / 255, 0.9) * 255);     // R
+                data[i + 1] = Math.min(255, Math.pow(data[i + 1] / 255, 0.9) * 255); // G
+                data[i + 2] = Math.min(255, Math.pow(data[i + 2] / 255, 0.9) * 255); // B
+            }
+            ctx.putImageData(imageData, 0, 0);
+            
+            // Canvas dan base64 formatda olish - sifatni yaxshiroq qilish
+            try {
+                const imageDataUrl = canvas.toDataURL('image/jpeg', 0.95); // Sifatni 95% ga oshirish
+                
+                if (!imageDataUrl || imageDataUrl.length < 100) {
+                    console.warn('Rasm yaratilmadi yoki juda kichik');
+                    alert('Rasm olishda xatolik!');
+                    return;
+                }
+                
+                console.log('Rasm olindi, tanib olish boshlandi...');
+                
+                // Kadrni olish tugmasini to'xtatish
+                document.getElementById('captureBtn').disabled = true;
+                document.getElementById('captureBtn').innerHTML = '<i class="bi bi-hourglass-split"></i> Tanib olinmoqda...';
+                
+                // Face recognition API ga yuborish
+                recognizeFace(imageDataUrl);
+            } catch (e) {
+                console.error('Rasm olishda xatolik:', e);
+                alert('Rasm olishda xatolik: ' + e.message);
+            }
+        }
+        
+        let isRecognizing = false; // Bir vaqtda bitta so'rov yuborish uchun
+
+        function recognizeFace(imageData) {
+            // Agar allaqachon tanib olish jarayonida bo'lsa, yangi so'rov yubormaslik
+            if (isRecognizing) {
+                return;
+            }
+            
+            isRecognizing = true;
+            console.log('Face recognition: So\'rov yuborilmoqda, rasm hajmi:', imageData.length, 'bytes');
+            
+            // JSON formatida yuborish (base64 rasm uchun)
+            const requestData = JSON.stringify({
+                image: imageData
+            });
+
+            fetch('{% url "dormitory:qalqon_face_recognition" %}', {
+                method: 'POST',
+                body: requestData,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                }
+            })
+            .then(response => {
+                console.log('Face recognition: Response status:', response.status);
+                if (!response.ok) {
+                    return response.json().then(err => {
+                        console.error('Face recognition: Server xatolik:', err);
+                        throw new Error(err.error || `HTTP ${response.status}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                isRecognizing = false;
+                console.log('Face recognition: Response data:', data);
+                
+                if (data.success) {
+                    // Yuz topildi
+                    console.log('✅ Face recognition: Talaba topildi!', data.talaba.full_name);
+                    
+                    // Tugmalarni qayta tiklash
+                    document.getElementById('captureBtn').disabled = false;
+                    document.getElementById('captureBtn').innerHTML = '<i class="bi bi-camera-fill"></i> Kadrni olish';
+                    
+                    // Kamerani yopish (ixtiyoriy - agar kerak bo'lsa)
+                    // stopCamera();
+                    
+                    showResult(data.talaba);
+                } else if (data.error) {
+                    // Tugmalarni qayta tiklash
+                    document.getElementById('captureBtn').disabled = false;
+                    document.getElementById('captureBtn').innerHTML = '<i class="bi bi-camera-fill"></i> Kadrni olish';
+                    
+                    // Xatolikni ko'rsatish
+                    // Xatolikni ko'rsatish (faqat bir marta)
+                    console.warn('⚠️ Face recognition xatolik:', data.error);
+                    if (data.error.includes('Face recognition kutubxonasi')) {
+                        // DeepFace o'rnatilmagan
+                        alert('Face recognition kutubxonasi o\'rnatilmagan!\n\n' + (data.message || ''));
+                    } else if (data.error.includes('Hech qanday talaba rasmi')) {
+                        // Talaba rasmlari yo'q
+                        alert('⚠️ Hech qanday talaba rasmi topilmadi!\n\nIltimos, avval talabalarga rasm yuklang.');
+                    } else if (data.error.includes('Yuz tanib olinmadi')) {
+                        // Yuz topilmadi
+                        alert('Yuz tanib olinmadi!\n\nIltimos, yaxshiroq yorug\'likda yana sinab ko\'ring yoki qo\'lda qidiring.');
+                    } else {
+                        // Boshqa xatoliklar
+                        alert('Xatolik: ' + data.error);
+                    }
+                    // Boshqa xatoliklarda davom etamiz
+                }
+            })
+            .catch(error => {
+                isRecognizing = false;
+                console.error('❌ Face recognition error:', error);
+                
+                // Tugmalarni qayta tiklash
+                document.getElementById('captureBtn').disabled = false;
+                document.getElementById('captureBtn').innerHTML = '<i class="bi bi-camera-fill"></i> Kadrni olish';
+                
+                alert('Xatolik yuz berdi: ' + error.message);
+            });
+        }
+
+        function switchCamera() {
+            // Kamerani almashtirish
+            if (!stream) {
+                console.warn('Kamera yoqilmagan!');
+                return;
+            }
+            
+            // Old kamera -> Orqa kamera yoki aksincha
+            const newCamera = currentCamera === 'user' ? 'environment' : 'user';
+            console.log(`Kamera almashtirilmoqda: ${currentCamera} -> ${newCamera}`);
+            
+            // Yangi kamerani yoqish
+            startCamera(newCamera);
+        }
+        
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            document.getElementById('videoPreview').style.display = 'none';
+            document.getElementById('cameraPlaceholder').style.display = 'block';
+            
+            // Tugmalarni qayta ko'rsatish
+            const captureBtn = document.getElementById('captureBtn');
+            const stopBtn = document.getElementById('stopCameraBtn');
+            const switchBtn = document.getElementById('switchCameraBtn');
+            const startBtn = document.getElementById('startCameraBtn');
+            
+            if (captureBtn) captureBtn.style.setProperty('display', 'none', 'important');
+            if (switchBtn) switchBtn.style.setProperty('display', 'none', 'important');
+            if (stopBtn) stopBtn.style.setProperty('display', 'none', 'important');
+            if (startBtn) startBtn.style.setProperty('display', 'inline-block', 'important');
+            
+            console.log('Kamera to\'xtatildi');
+        }
+
+        function handleSearchKeyPress(event) {
+            if (event.key === 'Enter') {
+                searchTalaba();
+            }
+        }
+
+        function searchTalaba() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) {
+                alert('Iltimos, qidiruv so\'rovini kiriting!');
+                return;
+            }
+
+            fetch(`{% url 'dormitory:qalqon_talaba_qidirish' %}?q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showResult(data.talaba);
+                    } else {
+                        alert(data.error || 'Talaba topilmadi!');
+                        document.getElementById('resultCard').style.display = 'none';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Xatolik yuz berdi!');
+                });
+        }
+
+        // Ortga qaytishni bloklash uchun flag
+        let isResultShown = false;
+        
+        // Ortga tugma bosilganda bloklash
+        function handleBackButton(event) {
+            if (isResultShown) {
+                // Agar natija ko'rsatilgan bo'lsa, orqaga qaytishni to'xtatish
+                // Qaytadan natija ko'rinishiga qaytarish
+                window.history.pushState({ page: 'result', preventBack: true }, '', window.location.href);
+                
+                // Xabar ko'rsatish
+                alert('Iltimos, avval natijani saqlang yoki tugmani bosing!');
+                
+                return false;
+            }
+        }
+        
+        function showResult(talaba) {
+            const resultCard = document.getElementById('resultCard');
+            const resultContent = document.getElementById('resultContent');
+            
+            // Natija ko'rsatilmoqda
+            isResultShown = true;
+            
+            // Navbar'dagi ortga tugmasini disable qilish
+            const backButton = document.querySelector('.navbar-brand');
+            if (backButton) {
+                backButton.style.pointerEvents = 'none';
+                backButton.style.opacity = '0.5';
+                backButton.style.cursor = 'not-allowed';
+                backButton.href = 'javascript:void(0)';
+                backButton.onclick = function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    alert('Iltimos, avval natijani saqlang yoki tugmani bosing!');
+                    return false;
+                };
+            }
+            
+            // Browser history API yordamida telefonning ortga tugmasini bloklash
+            // Yangi state qo'shish
+            window.history.pushState({ page: 'result', preventBack: true }, '', window.location.href);
+            
+            // Popstate event listener - agar foydalanuvchi orqaga qaytsa
+            window.addEventListener('popstate', handleBackButton);
+            
+            const statusBadge = talaba.status === 'ruxsat_etilgan' 
+                ? '<span class="badge bg-success fs-6">✅ Ruxsat etilgan</span>'
+                : '<span class="badge bg-danger fs-6">❌ Ruxsat etilmagan</span>';
+            
+            resultContent.innerHTML = `
+                <div class="text-center mb-4">
+                    ${talaba.rasm_url 
+                        ? `<img src="${talaba.rasm_url}" class="img-thumbnail rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">`
+                        : `<div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 150px; height: 150px; border: 3px solid var(--border-color);">
+                            <i class="bi bi-person" style="font-size: 4rem;"></i>
+                           </div>`
+                    }
+                    <h3 class="mb-2">${talaba.full_name}</h3>
+                    ${statusBadge}
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="card border-primary h-100">
+                            <div class="card-body">
+                                <h6 class="text-muted mb-2"><i class="bi bi-person-badge"></i> Ism</h6>
+                                <h5 class="mb-3">${talaba.ism}</h5>
+                                <h6 class="text-muted mb-2"><i class="bi bi-person-badge"></i> Familya</h6>
+                                <h5 class="mb-3">${talaba.familya}</h5>
+                                <h6 class="text-muted mb-2"><i class="bi bi-person-badge"></i> Otasining ismi</h6>
+                                <h5>${talaba.otasining_ismi}</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card border-info h-100">
+                            <div class="card-body">
+                                <h6 class="text-muted mb-2"><i class="bi bi-bank"></i> Fakultet</h6>
+                                <h5 class="mb-3">${talaba.fakultet}</h5>
+                                <h6 class="text-muted mb-2"><i class="bi bi-mortarboard"></i> Kurs</h6>
+                                <h5 class="mb-3">${talaba.kurs}-kurs</h5>
+                                <h6 class="text-muted mb-2"><i class="bi bi-people"></i> Guruh</h6>
+                                <h5>${talaba.guruh}</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card border-success h-100">
+                            <div class="card-body">
+                                <h6 class="text-muted mb-2"><i class="bi bi-building"></i> TTJ</h6>
+                                <h5 class="mb-3">TTJ-${talaba.ttj}</h5>
+                                <h6 class="text-muted mb-2"><i class="bi bi-door-open"></i> Qavat</h6>
+                                <h5 class="mb-3">${talaba.qavat}-qavat</h5>
+                                <h6 class="text-muted mb-2"><i class="bi bi-door-closed"></i> Xona</h6>
+                                <h5>${talaba.xona}-xona</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card border-warning h-100">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted mb-3"><i class="bi bi-star-fill"></i> Ball</h6>
+                                <div class="ball-circle ${talaba.ball === 0 
+                                    ? 'ball-low' 
+                                    : talaba.ball <= 3 
+                                    ? 'ball-medium' 
+                                    : 'ball-high'}">
+                                    <div class="ball-value">${talaba.ball}</div>
+                                    <div class="ball-label">10 dan</div>
+                                </div>
+                                ${talaba.telefon ? `
+                                <h6 class="text-muted mb-2"><i class="bi bi-telephone"></i> Telefon</h6>
+                                <h5 class="mb-3"><a href="tel:${talaba.telefon}" class="text-decoration-none">${talaba.telefon}</a></h5>
+                                ` : ''}
+                                ${talaba.masul_tyutor ? `
+                                <h6 class="text-muted mb-2"><i class="bi bi-person-check"></i> Mas'ul tyutor</h6>
+                                <h5 class="mb-3">${talaba.masul_tyutor}</h5>
+                                ` : ''}
+                                ${talaba.izoh ? `
+                                <h6 class="text-muted mb-2"><i class="bi bi-chat-left-text"></i> Izoh</h6>
+                                <p class="mb-0">${talaba.izoh}</p>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    ${talaba.status === 'ruxsat_etilgan' 
+                        ? `<button class="btn btn-success btn-lg px-5" onclick="natijaSaqlash(${talaba.id}, 'kirildi')">
+                            <i class="bi bi-check-circle"></i> Hammasi yaxshi
+                          </button>`
+                        : `<button class="btn btn-danger btn-lg px-5" onclick="natijaSaqlash(${talaba.id}, 'ball_ajratildi')">
+                            <i class="bi bi-x-circle"></i> Ball ajratish
+                          </button>`
+                    }
+                </div>
+            `;
+            
+            resultCard.style.display = 'block';
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+            // Kamerani yopish
+            stopCamera();
+        }
+
+        function natijaSaqlash(talabaId, status) {
+            const formData = new FormData();
+            formData.append('status', status);
+
+            fetch(`/qalqon/tekshiruv/talaba/${talabaId}/natija/`, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': csrftoken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Avtomatik tekshiruv paneliga qaytish
+                    setTimeout(function() {
+                        tekshiruvniQaytish();
+                    }, 1000);
+                } else {
+                    alert('Xatolik: ' + (data.error || 'Natija saqlanmadi'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Xatolik yuz berdi!');
+            });
+        }
+
+        function tekshiruvniQaytish() {
+            // Natija yashirilmoqda
+            isResultShown = false;
+            
+            // Navbar'dagi ortga tugmasini qayta tiklash
+            const backButton = document.querySelector('.navbar-brand');
+            if (backButton) {
+                backButton.style.pointerEvents = 'auto';
+                backButton.style.opacity = '1';
+                backButton.style.cursor = 'pointer';
+                backButton.href = '{% url "dormitory:qalqon_dashboard" %}';
+                backButton.onclick = null; // onclick handler ni olib tashlash
+            }
+            
+            // Popstate event listener ni olib tashlash
+            window.removeEventListener('popstate', handleBackButton);
+            
+            // History state ni tozalash
+            window.history.replaceState({ page: 'main' }, '', window.location.href);
+            
+            document.getElementById('resultCard').style.display = 'none';
+            document.getElementById('searchInput').value = '';
+            stopCamera();
+            // Natija saqlangandan keyin avtomatik qaytadi
+        }
+
+        // Sahifa yopilganda kamerani to'xtatish
+        window.addEventListener('beforeunload', stopCamera);
+    </script>
+</body>
+</html>
+
